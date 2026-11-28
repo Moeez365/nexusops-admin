@@ -1,18 +1,33 @@
 import asyncHandler from "../utils/asyncHandler.js";
 import {
   fetchAnalyticsOverview,
+  fetchAnalyticsPageData,
   rollupDailyAnalytics,
   formatDateKey,
 } from "../services/analyticsService.js";
 
 /**
- * @desc    Get store analytics overview (revenue, totalOrders, newCustomers, averageOrderValue, sales)
+ * @desc    Get lightweight dashboard KPI overview
  * @route   GET /api/analytics
  * @access  Public / Admin
  */
 export const getAnalyticsOverview = asyncHandler(async (req, res) => {
   const range = req.query.range || "7D";
   const data = await fetchAnalyticsOverview(range);
+  return res.status(200).json({
+    success: true,
+    data,
+  });
+});
+
+/**
+ * @desc    Get full telemetry for the Analytics page (by period)
+ * @route   GET /api/analytics/details?period=today|this_month|this_year
+ * @access  Public / Admin
+ */
+export const getAnalyticsDetails = asyncHandler(async (req, res) => {
+  const period = req.query.period || "today";
+  const data = await fetchAnalyticsPageData(period);
   return res.status(200).json({
     success: true,
     data,

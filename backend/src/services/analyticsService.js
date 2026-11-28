@@ -545,53 +545,39 @@ export const fetchRegionalDemand = async () => {
   }));
 };
 
-export const fetchAnalyticsOverview = async (range = "1M") => {
+/**
+ * Lightweight Dashboard KPI overview (runs only the range DailyAnalytics aggregation).
+ */
+export const fetchAnalyticsOverview = async (range = "7D") => {
   const bounds = normalizeDateRange(range);
-  
-  // Run all analytics queries concurrently
-  const [
-    [pastDays],
-    dailyAnalytics,
-    monthlyRaw,
-    yearlyAnalytics,
-    categoryShare,
-    conversionFunnel,
-    regionalDemand,
-  ] = await Promise.all([
-    DailyAnalytics.aggregate([
-      {
-        $match: {
-          dateKey: {
-            $lte: bounds.endKey,
-            $gte: bounds.startKey,
-          },
+
+  const [pastDays] = await DailyAnalytics.aggregate([
+    {
+      $match: {
+        dateKey: {
+          $lte: bounds.endKey,
+          $gte: bounds.startKey,
         },
       },
-      {
-        $group: {
-          _id: null,
-          totalRevenue: { $sum: "$revenue" },
-          totalSales: { $sum: "$sales" },
-          totalOrders: { $sum: "$totalOrders" },
-          newCustomers: { $sum: "$newCustomers" },
-        },
+    },
+    {
+      $group: {
+        _id: null,
+        totalRevenue: { $sum: "$revenue" },
+        totalSales: { $sum: "$sales" },
+        totalOrders: { $sum: "$totalOrders" },
+        newCustomers: { $sum: "$newCustomers" },
       },
-      {
-        $project: {
-          _id: 0, // Strip _id: null from the final object
-          totalRevenue: 1,
-          totalSales: 1,
-          totalOrders: 1,
-          newCustomers: 1,
-        },
+    },
+    {
+      $project: {
+        _id: 0,
+        totalRevenue: 1,
+        totalSales: 1,
+        totalOrders: 1,
+        newCustomers: 1,
       },
-    ]),
-    fetchDailyAnalytics(),
-    fetchAnalytics(),
-    fetchYearlyAnalytics(),
-    fetchCategoryShare(),
-    fetchConversionFunnel(),
-    fetchRegionalDemand(),
+    },
   ]);
 
   const orderTotals = pastDays || {
@@ -601,14 +587,12 @@ export const fetchAnalyticsOverview = async (range = "1M") => {
     newCustomers: 0,
   };
 
-  // Accurately compute Average Order Value for the entire range (never sum daily AOVs)
   const averageOrderValue = computeAverageOrderValue(
     orderTotals.totalRevenue,
     orderTotals.totalOrders,
   );
 
   return {
-    generatedAt: new Date().toISOString(),
     timeRange: bounds.range,
     startDate: bounds.startDate,
     endDate: bounds.endDate,
@@ -617,12 +601,39 @@ export const fetchAnalyticsOverview = async (range = "1M") => {
     newCustomers: orderTotals.newCustomers,
     averageOrderValue,
     sales: orderTotals.totalSales,
-    dailyAnalytics,
-    monthlyAnalytics: {
-      ...monthlyRaw,
-      monthlyTrends: buildMonthlyTrends(monthlyRaw.thisMonthStats, monthlyRaw.lastMonthStats),
-    },
-    yearlyAnalytics,
+  };
+};
+
+/**
+ * Full Analytics page telemetry: fetches only the selected period's trend series
+ * alongside category share, conversion funnel, and regional demand.
+ */
+export const fetchAnalyticsPageData = async (period = "today") => {
+  const normalized = String(period || "today").trim().toLowerCase();
+
+  const periodTask =
+    normalized === "this_month"
+      ? fetchAnalytics().then((monthlyRaw) => ({
+          monthlyAnalytics: {
+            ...monthlyRaw,
+            monthlyTrends: buildMonthlyTrends(monthlyRaw.thisMonthStats, monthlyRaw.lastMonthStats),
+          },
+        }))
+      : normalized === "this_year"
+      ? fetchYearlyAnalytics().then((yearlyAnalytics) => ({ yearlyAnalytics }))
+      : fetchDailyAnalytics().then((dailyAnalytics) => ({ dailyAnalytics }));
+
+  const [periodPayload, categoryShare, conversionFunnel, regionalDemand] = await Promise.all([
+    periodTask,
+    fetchCategoryShare(),
+    fetchConversionFunnel(),
+    fetchRegionalDemand(),
+  ]);
+
+  return {
+    generatedAt: new Date().toISOString(),
+    period: normalized,
+    ...periodPayload,
     categoryShare,
     conversionFunnel,
     regionalDemand,

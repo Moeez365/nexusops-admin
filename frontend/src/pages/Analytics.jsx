@@ -12,13 +12,7 @@ import {
   CONVERSION_FUNNEL,
   REGIONAL_DEMAND,
 } from "../constants";
-import { getAnalyticsData } from "../api/analytics";
-
-const PERIOD_TO_RANGE = {
-  today: "1D",
-  this_month: "1M",
-  this_year: "1Y",
-};
+import { getAnalyticsDetails } from "../api/analytics";
 
 /**
  * Formats percentage change between current and previous period values.
@@ -381,8 +375,7 @@ function Analytics() {
     async function loadAnalytics() {
       try {
         setLoading(true);
-        const range = PERIOD_TO_RANGE[selectedPeriod] || "1M";
-        const res = await getAnalyticsData({ range });
+        const res = await getAnalyticsDetails({ period: selectedPeriod });
         if (ignore || !res?.data) return;
 
         const data = res.data;

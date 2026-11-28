@@ -1,5 +1,4 @@
 import { useEffect, useState, useMemo } from "react";
-import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
 import PageHeader from "../components/PageHeader";
 import NexaOpsLogo from "../components/NexaOpsLogo";
@@ -101,7 +100,6 @@ const TABS = [
   { id: "payments", label: "Payments & Escrow", icon: "payments" },
   { id: "fulfillment", label: "Shipping & Transit", icon: "local_shipping" },
   { id: "security", label: "Security & Team", icon: "shield" },
-  { id: "analytics", label: "Analytics Targets", icon: "monitoring" },
 ];
 
 const DEFAULT_SETTINGS = {
@@ -189,15 +187,6 @@ const DEFAULT_SETTINGS = {
     staffUsersCount: 1,
     syncStatus: "NexaOps synced",
   },
-  analyticsDefaults: {
-    defaultTimeRange: "7D",
-    targets: {
-      monthlyRevenueTarget: 0,
-      orderVolumeTarget: 0,
-      activeCustomersTarget: 0,
-      avgOrderValueTarget: 0,
-    },
-  },
 };
 
 // Calculate changed sections to only send modified data to the backend
@@ -284,14 +273,6 @@ function Settings() {
         ...DEFAULT_SETTINGS.securityAndAlerts,
         ...(data.securityAndAlerts || {}),
       },
-      analyticsDefaults: {
-        ...DEFAULT_SETTINGS.analyticsDefaults,
-        ...(data.analyticsDefaults || {}),
-        targets: {
-          ...DEFAULT_SETTINGS.analyticsDefaults.targets,
-          ...(data.analyticsDefaults?.targets || {}),
-        },
-      },
     };
 
     setSettings(merged);
@@ -355,19 +336,6 @@ function Settings() {
             ...prev.payments?.gateways?.[gateway],
             ...updates,
           },
-        },
-      },
-    }));
-  };
-
-  const updateTarget = (target, value) => {
-    setSettings((prev) => ({
-      ...prev,
-      analyticsDefaults: {
-        ...prev.analyticsDefaults,
-        targets: {
-          ...prev.analyticsDefaults?.targets,
-          [target]: Number(value) || 0,
         },
       },
     }));
@@ -577,7 +545,6 @@ function Settings() {
     payments,
     fulfillment,
     securityAndAlerts,
-    analyticsDefaults,
   } = settings;
 
   // Dynamic KPI summary cards matching current state
@@ -1547,86 +1514,6 @@ function Settings() {
                         <span className="material-symbols-outlined text-[16px]">restart_alt</span>
                         <span>Reset Defaults</span>
                       </button>
-                    </div>
-                  </section>
-                </div>
-              )}
-
-              {/* TAB 6: Analytics Targets */}
-              {activeTab === "analytics" && (
-                <div className="space-y-6 animate-in fade-in">
-                  <section className={cardClass}>
-                    <div className="flex items-center justify-between border-b border-outline-variant/40 pb-4">
-                      <div>
-                        <h2 className="font-title-md text-xl font-semibold text-on-surface">
-                          Analytics Targets &amp; Performance Baselines
-                        </h2>
-                        <p className="mt-1 text-xs text-on-surface-variant">
-                          Configure monthly KPI targets used across the NexaOps intelligence dashboard.
-                        </p>
-                      </div>
-                      <Link
-                        to="/analytics"
-                        className="cursor-pointer inline-flex items-center gap-1 font-label-mono text-xs uppercase font-semibold text-primary hover:underline"
-                      >
-                        <span>View Live Analytics</span>
-                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                      </Link>
-                    </div>
-
-                    <div className="mt-6 grid gap-5 md:grid-cols-2">
-                      <Field label="Default analytics timeframe">
-                        <select
-                          value={analyticsDefaults.defaultTimeRange}
-                          onChange={(e) => updateField("analyticsDefaults", "defaultTimeRange", e.target.value)}
-                          className={inputClass}
-                        >
-                          <option value="7D">Last 7 Days (7D)</option>
-                          <option value="30D">Last 30 Days (30D)</option>
-                          <option value="90D">Last 3 Months (90D)</option>
-                          <option value="1Y">Last 12 Months (1Y)</option>
-                        </select>
-                      </Field>
-
-                      <Field label="Monthly revenue target ($)">
-                        <input
-                          type="number"
-                          min="0"
-                          value={analyticsDefaults.targets?.monthlyRevenueTarget ?? ""}
-                          onChange={(e) => updateTarget("monthlyRevenueTarget", e.target.value)}
-                          className={inputClass}
-                        />
-                      </Field>
-
-                      <Field label="Order volume target (units)">
-                        <input
-                          type="number"
-                          min="0"
-                          value={analyticsDefaults.targets?.orderVolumeTarget ?? ""}
-                          onChange={(e) => updateTarget("orderVolumeTarget", e.target.value)}
-                          className={inputClass}
-                        />
-                      </Field>
-
-                      <Field label="Active customers target">
-                        <input
-                          type="number"
-                          min="0"
-                          value={analyticsDefaults.targets?.activeCustomersTarget ?? ""}
-                          onChange={(e) => updateTarget("activeCustomersTarget", e.target.value)}
-                          className={inputClass}
-                        />
-                      </Field>
-
-                      <Field label="Average order value target ($)">
-                        <input
-                          type="number"
-                          min="0"
-                          value={analyticsDefaults.targets?.avgOrderValueTarget ?? ""}
-                          onChange={(e) => updateTarget("avgOrderValueTarget", e.target.value)}
-                          className={inputClass}
-                        />
-                      </Field>
                     </div>
                   </section>
                 </div>

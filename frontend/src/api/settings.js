@@ -12,18 +12,6 @@ export const updateStoreSettings = async (payload) => {
   return response.data;
 };
 
-// Get store analytics
-export const getStoreAnalytics = async (params = {}) => {
-  const response = await api.get("/settings/analytics", { params });
-  return response.data;
-};
-
-// Update analytics targets and benchmarks
-export const updateAnalyticsTargets = async (payload) => {
-  const response = await api.put("/settings/analytics", payload);
-  return response.data;
-};
-
 // Get public-safe payment gateways & currencies for checkout & store
 export const getPaymentConfig = async () => {
   const response = await api.get("/settings/payment");

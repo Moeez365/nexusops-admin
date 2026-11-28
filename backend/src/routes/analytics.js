@@ -1,16 +1,23 @@
 import express from "express";
 import {
   getAnalyticsOverview,
+  getAnalyticsDetails,
   triggerDailyRollup,
 } from "../controllers/analyticsController.js";
 
 const router = express.Router();
 
 /**
- * ── Analytics Overview ──
- * GET /api/analytics?range=7D   - Get KPI metrics, sales, and last 5 orders
+ * ── Dashboard KPI Overview ──
+ * GET /api/analytics?range=7D
  */
 router.get("/", getAnalyticsOverview);
+
+/**
+ * ── Analytics Page Telemetry ──
+ * GET /api/analytics/details?period=today|this_month|this_year
+ */
+router.get("/details", getAnalyticsDetails);
 
 /**
  * ── Manual / Worker Rollup Trigger ──

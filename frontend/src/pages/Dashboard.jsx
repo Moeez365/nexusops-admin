@@ -497,7 +497,7 @@ function Dashboard() {
             <div className="flex flex-wrap items-center gap-3">
               {/* Timeframe Selector Pills */}
               <div className="inline-flex items-center rounded-xl border border-outline-variant/60 bg-surface-container/70 p-1 backdrop-blur-xl">
-                {["7 days", "30 days", "3 months", "12 months"].map((range) => {
+                {["7 days", "30 days", "12 months"].map((range) => {
                   const active = activeRange === range;
                   return (
                     <button
