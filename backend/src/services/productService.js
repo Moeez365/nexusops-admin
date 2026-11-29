@@ -2,21 +2,36 @@ import mongoose from "mongoose";
 import Product from "../models/productModel.js";
 import Collection from "../models/collectionModel.js";
 import { escapeRegex } from "../utils/sanitize.js";
+import { genEmbeddings } from "../utils/googleAi.js";
 
 /**
  * Synchronize product reference inside assigned collections
  */
+
+const generateProductEmbeddings = async(data) => {
+  const newData = {
+    name: data?.name || null,
+    description: data?.description || null,
+    category: data?.category || null,
+    brand: data?.name || null,
+    tags: data?.tags || null,
+  };
+
+  const aiRes = await genEmbeddings(JSON.stringify(newData));
+  return aiRes;
+};
+
 export const syncProductCollections = async (productId, collectionIds) => {
   if (!Array.isArray(collectionIds)) return;
 
   await Promise.all([
     Collection.updateMany(
       { _id: { $in: collectionIds } },
-      { $addToSet: { products: productId } }
+      { $addToSet: { products: productId } },
     ),
     Collection.updateMany(
       { _id: { $nin: collectionIds }, products: productId },
-      { $pull: { products: productId } }
+      { $pull: { products: productId } },
     ),
   ]);
 };
@@ -24,12 +39,21 @@ export const syncProductCollections = async (productId, collectionIds) => {
 /**
  * Create a new product or update existing if ID is provided
  */
-export const createOrUpdateProduct = async ({ productId, productData, collections }) => {
+export const createOrUpdateProduct = async ({
+  productId,
+  productData,
+  collections,
+}) => {
+  const embeddings = await generateProductEmbeddings(productData);
   if (productId) {
-    const existingProduct = await Product.findByIdAndUpdate(productId, productData, {
-      new: true,
-      runValidators: true,
-    }).populate("images");
+    const existingProduct = await Product.findByIdAndUpdate(
+      productId,
+      {...productData, embeddings},
+      {
+        new: true,
+        runValidators: true,
+      },
+    ).populate("images");
 
     if (!existingProduct) {
       const error = new Error("Product not found");
@@ -42,7 +66,7 @@ export const createOrUpdateProduct = async ({ productId, productData, collection
     return { product: existingProduct, isNew: false };
   }
 
-  const newProduct = await Product.create(productData);
+  const newProduct = await Product.create({...productData, embeddings});
   await newProduct.populate("images");
   await syncProductCollections(newProduct._id, collections);
 
@@ -53,7 +77,8 @@ export const createOrUpdateProduct = async ({ productId, productData, collection
  * Fetch products list with filtering, searching, sorting, and tab aggregation counts
  */
 export const getProductsList = async (queryParams = {}) => {
-  const { search, status, category, collection, sortBy, isActive } = queryParams;
+  const { search, status, category, collection, sortBy, isActive } =
+    queryParams;
   const filter = {};
 
   // Status filtering
@@ -83,7 +108,8 @@ export const getProductsList = async (queryParams = {}) => {
   if (collection && collection.trim()) {
     const collectionId = collection.trim();
     if (mongoose.Types.ObjectId.isValid(collectionId)) {
-      const foundCollection = await Collection.findById(collectionId).select("products");
+      const foundCollection =
+        await Collection.findById(collectionId).select("products");
       filter._id = { $in: foundCollection?.products || [] };
     } else {
       filter._id = { $in: [] };
@@ -127,15 +153,33 @@ export const getProductsList = async (queryParams = {}) => {
     countBaseFilter.category = filter.category;
   }
 
-  const [totalCount, activeCount, outOfStockCount, draftCount, lowStockCount, distinctCategories] =
-    await Promise.all([
-      Product.countDocuments(countBaseFilter),
-      Product.countDocuments({ ...countBaseFilter, isActive: true, stock: { $gt: 0 } }),
-      Product.countDocuments({ ...countBaseFilter, isActive: true, stock: { $lte: 0 } }),
-      Product.countDocuments({ ...countBaseFilter, isActive: false }),
-      Product.countDocuments({ ...countBaseFilter, isActive: true, stock: { $gt: 0, $lte: 10 } }),
-      Product.distinct("category"),
-    ]);
+  const [
+    totalCount,
+    activeCount,
+    outOfStockCount,
+    draftCount,
+    lowStockCount,
+    distinctCategories,
+  ] = await Promise.all([
+    Product.countDocuments(countBaseFilter),
+    Product.countDocuments({
+      ...countBaseFilter,
+      isActive: true,
+      stock: { $gt: 0 },
+    }),
+    Product.countDocuments({
+      ...countBaseFilter,
+      isActive: true,
+      stock: { $lte: 0 },
+    }),
+    Product.countDocuments({ ...countBaseFilter, isActive: false }),
+    Product.countDocuments({
+      ...countBaseFilter,
+      isActive: true,
+      stock: { $gt: 0, $lte: 10 },
+    }),
+    Product.distinct("category"),
+  ]);
 
   const tabCounts = {
     all: totalCount,
@@ -176,7 +220,10 @@ export const getProductById = async (productId) => {
 /**
  * Update product details
  */
-export const updateProductDetails = async (productId, { collections, ...productData }) => {
+export const updateProductDetails = async (
+  productId,
+  { collections, ...productData },
+) => {
   if (!mongoose.Types.ObjectId.isValid(productId)) {
     const error = new Error("Invalid product ID");
     error.statusCode = 400;
@@ -218,9 +265,8 @@ export const removeProduct = async (productId) => {
 
   await Collection.updateMany(
     { products: product._id },
-    { $pull: { products: product._id } }
+    { $pull: { products: product._id } },
   );
 
   return product;
 };
-

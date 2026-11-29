@@ -68,6 +68,10 @@ const productSchema = new mongoose.Schema({
   updatedAt: {
     type: Date,
     default: Date.now
+  },
+  embeddings:{
+    type:[Number],
+    default:[]
   }
 });
 
