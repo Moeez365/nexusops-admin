@@ -13,7 +13,7 @@ const generateProductEmbeddings = async(data) => {
     name: data?.name || null,
     description: data?.description || null,
     category: data?.category || null,
-    brand: data?.name || null,
+    brand: data?.brand || null,
     tags: data?.tags || null,
   };
 
@@ -44,7 +44,11 @@ export const createOrUpdateProduct = async ({
   productData,
   collections,
 }) => {
-  const embeddings = await generateProductEmbeddings(productData);
+  try {
+    var embeddings = await generateProductEmbeddings(productData);
+  } catch (error) {
+    console.log("Google ai error::", error);
+  }
   if (productId) {
     const existingProduct = await Product.findByIdAndUpdate(
       productId,

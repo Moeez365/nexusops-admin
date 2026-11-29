@@ -44,6 +44,16 @@ describe("Analytics Service - Boilerplate Tests", () => {
       assert.equal(res.days, 90);
       assert.equal(res.range, "90D");
     });
+
+    it("normalizes '12M' and '12 months' to a 365-day range", () => {
+      const ref = new Date("2026-11-12T12:00:00Z");
+      const res12M = normalizeDateRange("12M", ref);
+      const res12Months = normalizeDateRange("12 months", ref);
+      assert.equal(res12M.days, 365);
+      assert.equal(res12M.range, "365D");
+      assert.equal(res12Months.days, 365);
+      assert.equal(res12Months.range, "365D");
+    });
   });
 
   describe("computeAverageOrderValue", () => {
