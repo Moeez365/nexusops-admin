@@ -41,17 +41,17 @@ function buildProductPayload(
 }
 
 const initialProductData = {
-  productName: "Zenith Chronograph Mk II",
+  productName: "",
   description: "",
-  slug: "zenith-chronograph",
-  price: "12500",
-  comparePrice: "15000",
-  stock: "50",
-  category: "Horology",
-  brand: "NexaOps Signature",
+  slug: "",
+  price: "",
+  comparePrice: "",
+  stock: "",
+  category: "",
+  brand: "",
   isActive: true,
   isFeatured: false,
-  tags: ["LIMITED_EDITION", "SAPPHIRE_CRYSTAL"],
+  tags: [],
 };
 
 function AddProduct() {

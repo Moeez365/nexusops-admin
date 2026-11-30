@@ -231,7 +231,7 @@ function Inventory() {
       setBusyProductId(product._id);
       const nextFeatured = !product.isFeatured;
       await updateProduct(product._id, { isFeatured: nextFeatured });
-      setData((prev) =>
+      setProducts((prev) =>
         prev.map((item) =>
           item._id === product._id
             ? { ...item, isFeatured: nextFeatured }
@@ -301,7 +301,7 @@ function Inventory() {
       setIsDeleting(true);
       setDeleteError("");
       await deleteProduct(productToDelete._id);
-      setData((prev) =>
+      setProducts((prev) =>
         prev.filter((item) => item._id !== productToDelete._id),
       );
       setTabCounts((prev) => ({
