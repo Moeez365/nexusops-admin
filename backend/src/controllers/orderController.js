@@ -28,18 +28,21 @@ export const createOrder = asyncHandler(async (req, res) => {
 });
 
 /**
- * @desc    Get all orders with optional search, status filtering, and sorting
+ * @desc    Get all orders with optional search, status filtering, sorting, and pagination
  * @route   GET /api/orders
  * @access  Public / Admin
  */
 export const getOrders = asyncHandler(async (req, res) => {
-  const { status, search, sortBy } = req.query;
-  const orders = await getOrdersList({ status, search, sortBy });
+  const { status, search, sortBy, page, limit } = req.query;
+  const result = await getOrdersList({ status, search, sortBy, page, limit });
 
   return res.status(200).json({
     success: true,
-    count: orders.length,
-    data: orders,
+    count: result.orders.length,
+    total: result.total,
+    statusCounts: result.statusCounts,
+    pagination: result.pagination,
+    data: result.orders,
   });
 });
 

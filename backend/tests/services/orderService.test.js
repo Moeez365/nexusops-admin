@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   ORDER_STATUS_LIST,
   buildOrderIdentifierQuery,
+  parsePaginationParams,
 } from "../../src/services/orderService.js";
 
 test("ORDER_STATUS_LIST contains required production status options", () => {
@@ -34,5 +35,12 @@ test("buildOrderIdentifierQuery throws a 400 error when identifier is missing", 
     () => buildOrderIdentifierQuery(""),
     (err) => err.statusCode === 400
   );
+});
+
+test("parsePaginationParams applies defaults and clamps invalid bounds", () => {
+  assert.deepStrictEqual(parsePaginationParams(), { page: 1, limit: 20, skip: 0 });
+  assert.deepStrictEqual(parsePaginationParams(0, 500), { page: 1, limit: 100, skip: 0 });
+  assert.deepStrictEqual(parsePaginationParams("3", "10"), { page: 3, limit: 10, skip: 20 });
+  assert.deepStrictEqual(parsePaginationParams("abc", "xyz"), { page: 1, limit: 20, skip: 0 });
 });
 

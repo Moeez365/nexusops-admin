@@ -33,9 +33,26 @@ export const buildOrderIdentifierQuery = (identifier) => {
 };
 
 /**
- * Fetch orders list with query filters
+ * Parses and clamps pagination parameters for order queries.
+ *
+ * @param {string|number} [page=1]
+ * @param {string|number} [limit=20]
+ * @returns {{ page: number, limit: number, skip: number }}
  */
-export const getOrdersList = async ({ status, search, sortBy } = {}) => {
+export const parsePaginationParams = (page = 1, limit = 20) => {
+  const parsedPage = Math.max(1, parseInt(page, 10) || 1);
+  const parsedLimit = Math.max(1, Math.min(100, parseInt(limit, 10) || 20));
+  return {
+    page: parsedPage,
+    limit: parsedLimit,
+    skip: (parsedPage - 1) * parsedLimit,
+  };
+};
+
+/**
+ * Fetch orders list with query filters and pagination
+ */
+export const getOrdersList = async ({ status, search, sortBy, page = 1, limit = 20 } = {}) => {
   const filter = {};
 
   if (status && status !== "All") {
@@ -63,11 +80,45 @@ export const getOrdersList = async ({ status, search, sortBy } = {}) => {
     sort = { customer: 1 };
   }
 
-  const orders = await Order.find(filter)
-    .sort(sort)
-    .populate("items.product");
+  const { page: parsedPage, limit: parsedLimit, skip } = parsePaginationParams(page, limit);
 
-  return orders;
+  const [orders, total, statusBuckets] = await Promise.all([
+    Order.find(filter)
+      .sort(sort)
+      .skip(skip)
+      .limit(parsedLimit)
+      .populate("items.product"),
+    Order.countDocuments(filter),
+    Order.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
+  ]);
+
+  const statusCounts = {
+    All: 0,
+    Pending: 0,
+    Processing: 0,
+    Shipped: 0,
+    Delivered: 0,
+    Cancelled: 0,
+  };
+  for (const bucket of statusBuckets) {
+    const count = bucket.count || 0;
+    statusCounts.All += count;
+    if (Object.prototype.hasOwnProperty.call(statusCounts, bucket._id)) {
+      statusCounts[bucket._id] = count;
+    }
+  }
+
+  return {
+    orders,
+    total,
+    statusCounts,
+    pagination: {
+      total,
+      page: parsedPage,
+      limit: parsedLimit,
+      pages: Math.ceil(total / parsedLimit) || 1,
+    },
+  };
 };
 
 /**
