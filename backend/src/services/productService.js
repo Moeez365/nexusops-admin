@@ -2,24 +2,9 @@ import mongoose from "mongoose";
 import Product from "../models/productModel.js";
 import Collection from "../models/collectionModel.js";
 import { escapeRegex } from "../utils/sanitize.js";
-import { genEmbeddings } from "../utils/googleAi.js";
-
 /**
  * Synchronize product reference inside assigned collections
  */
-
-const generateProductEmbeddings = async(data) => {
-  const newData = {
-    name: data?.name || null,
-    description: data?.description || null,
-    category: data?.category || null,
-    brand: data?.brand || null,
-    tags: data?.tags || null,
-  };
-
-  const aiRes = await genEmbeddings(JSON.stringify(newData));
-  return aiRes;
-};
 
 export const syncProductCollections = async (productId, collectionIds) => {
   if (!Array.isArray(collectionIds)) return;
@@ -44,15 +29,10 @@ export const createOrUpdateProduct = async ({
   productData,
   collections,
 }) => {
-  try {
-    var embeddings = await generateProductEmbeddings(productData);
-  } catch (error) {
-    console.log("Google ai error::", error);
-  }
   if (productId) {
     const existingProduct = await Product.findByIdAndUpdate(
       productId,
-      {...productData, embeddings},
+      productData,
       {
         new: true,
         runValidators: true,
@@ -70,7 +50,7 @@ export const createOrUpdateProduct = async ({
     return { product: existingProduct, isNew: false };
   }
 
-  const newProduct = await Product.create({...productData, embeddings});
+  const newProduct = await Product.create(productData);
   await newProduct.populate("images");
   await syncProductCollections(newProduct._id, collections);
 

@@ -1,10 +1,10 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const productSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
-    trim: true
+    trim: true,
   },
   slug: {
     type: String,
@@ -15,76 +15,74 @@ const productSchema = new mongoose.Schema({
   },
   description: {
     type: String,
-    required: true
+    required: true,
   },
   price: {
     type: Number,
     required: true,
-    min: 0
+    min: 0,
   },
   comparePrice: {
     type: Number,
     default: 0,
-    min: 0
+    min: 0,
   },
   category: {
     type: String,
     required: true,
-    trim: true
+    trim: true,
   },
   brand: {
     type: String,
-    default: ''
+    default: "",
   },
   stock: {
     type: Number,
     default: 0,
-    min: 0
+    min: 0,
   },
-  images: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Image'
-  }],
+  images: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Image",
+    },
+  ],
   isFeatured: {
     type: Boolean,
-    default: false
+    default: false,
   },
   isActive: {
     type: Boolean,
-    default: true
+    default: true,
   },
   tags: {
     type: [String],
-    default: []
+    default: [],
   },
   createdBy: {
     type: String,
-    default: 'admin'
+    default: "admin",
   },
   createdAt: {
     type: Date,
-    default: Date.now
+    default: Date.now,
   },
   updatedAt: {
     type: Date,
-    default: Date.now
+    default: Date.now,
   },
-  embeddings:{
-    type:[Number],
-    default:[]
-  }
 });
 
-productSchema.pre('save', function (next) {
+productSchema.pre("save", function (next) {
   this.updatedAt = Date.now();
   next();
 });
 
-productSchema.pre(['findOneAndUpdate', 'updateOne'], function (next) {
+productSchema.pre(["findOneAndUpdate", "updateOne"], function (next) {
   this.set({ updatedAt: Date.now() });
   next();
 });
 
-const Product = mongoose.model('Product', productSchema);
+const Product = mongoose.model("Product", productSchema);
 
 export default Product;
