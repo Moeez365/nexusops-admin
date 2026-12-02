@@ -6,6 +6,8 @@ import {
   computeAverageOrderValue,
   aggregateDayMetrics,
 } from "../../src/services/analyticsService.js";
+import Order from "../../src/models/orderModel.js";
+import User from "../../src/models/userModel.js";
 import app from "../../src/app.js";
 
 describe("Analytics Service - Boilerplate Tests", () => {
@@ -86,6 +88,25 @@ describe("Analytics Service - Boilerplate Tests", () => {
         async () => aggregateDayMetrics("2026-13-01"),
         /Invalid calendar date/
       );
+    });
+
+    it("computes UTC dayStart/dayEnd bounds and aggregates metrics without ReferenceError", async (t) => {
+      let capturedMatch = null;
+      t.mock.method(Order, "aggregate", async (pipeline) => {
+        capturedMatch = pipeline[0].$match;
+        return [{ totalRevenue: 1500, totalOrders: 3, totalSales: 5 }];
+      });
+      t.mock.method(User, "countDocuments", async () => 2);
+
+      const metrics = await aggregateDayMetrics("2026-12-02");
+
+      assert.equal(capturedMatch.createdAt.$gte.toISOString(), "2026-12-02T00:00:00.000Z");
+      assert.equal(capturedMatch.createdAt.$lte.toISOString(), "2026-12-02T23:59:59.999Z");
+      assert.equal(metrics.revenue, 1500);
+      assert.equal(metrics.totalOrders, 3);
+      assert.equal(metrics.newCustomers, 2);
+      assert.equal(metrics.sales, 5);
+      assert.equal(metrics.averageOrderValue, 500);
     });
   });
 

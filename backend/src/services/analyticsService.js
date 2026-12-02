@@ -118,6 +118,7 @@ export const aggregateDayMetrics = async (dateKey) => {
     throw err;
   }
 
+  const dayEnd = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
 
   // Run order aggregation and new customer count in parallel
   const [[orderSummary], newCustomers] = await Promise.all([
