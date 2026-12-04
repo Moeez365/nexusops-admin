@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 import Product from "../models/productModel.js";
 import Collection from "../models/collectionModel.js";
 import { escapeRegex } from "../utils/sanitize.js";
+import { embeddingQueue } from "../queue/embeddingQueue.js";
+import { enqueueEmbedding } from "../utils/enqueueEmbedding.js";
 /**
  * Synchronize product reference inside assigned collections
  */
@@ -39,6 +41,8 @@ export const createOrUpdateProduct = async ({
       },
     ).populate("images");
 
+
+
     if (!existingProduct) {
       const error = new Error("Product not found");
       error.statusCode = 404;
@@ -46,6 +50,7 @@ export const createOrUpdateProduct = async ({
     }
 
     await syncProductCollections(existingProduct._id, collections);
+    if(productData.name || productData.description || productData.category) await enqueueEmbedding({id:existingProduct._id, name:"Product"});
 
     return { product: existingProduct, isNew: false };
   }
@@ -53,6 +58,7 @@ export const createOrUpdateProduct = async ({
   const newProduct = await Product.create(productData);
   await newProduct.populate("images");
   await syncProductCollections(newProduct._id, collections);
+  await enqueueEmbedding({id:newProduct._id, name:"Product"})
 
   return { product: newProduct, isNew: true };
 };
@@ -218,6 +224,8 @@ export const updateProductDetails = async (
     new: true,
     runValidators: true,
   });
+
+  await enqueueEmbedding({id:product._id, name:"Product"})
 
   if (!product) {
     const error = new Error("Product not found");
