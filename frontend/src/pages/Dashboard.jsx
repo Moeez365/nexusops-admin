@@ -271,7 +271,7 @@ function Dashboard() {
           {/* ── Quick-links row ── */}
           <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
-              { label: "Inventory", icon: "inventory_2", to: "/inventory" },
+              { label: "Products", icon: "inventory_2", to: "/inventory" },
               { label: "Orders", icon: "shopping_cart", to: "/orders" },
               { label: "Customers", icon: "group", to: "/customers" },
               { label: "Analytics", icon: "insights", to: "/analytics" },

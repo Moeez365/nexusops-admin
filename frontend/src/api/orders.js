@@ -1,12 +1,12 @@
 import api from './axios.js';
 
-export const getOrders = async (params = {}) => {
+export const getOrders = async (params = {}, signal) => {
   const cleanParams = Object.fromEntries(
     Object.entries(params).filter(
       ([_, v]) => v !== undefined && v !== null && v !== ""
     )
   );
-  const response = await api.get('/orders', { params: cleanParams });
+  const response = await api.get('/orders', { params: cleanParams, signal });
   return response.data;
 };
 

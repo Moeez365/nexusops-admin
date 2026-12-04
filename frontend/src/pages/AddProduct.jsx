@@ -391,7 +391,7 @@ function AddProduct() {
                   to="/inventory"
                   className="font-label-mono text-[10px] uppercase tracking-widest text-primary transition-colors hover:underline"
                 >
-                  Atelier Inventory
+                  Products
                 </Link>
                 <span className="text-outline text-xs">/</span>
                 <span className="font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant">

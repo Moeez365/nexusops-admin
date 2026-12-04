@@ -235,6 +235,9 @@ function Orders() {
   const {
     orders: filteredOrders,
     rawOrdersCount,
+    pagination,
+    page,
+    setPage,
     isLoading: loading,
     summaryCards,
     searchQuery,
@@ -343,7 +346,7 @@ function Orders() {
             searchPlaceholder="Search orders by ID, customer, product, or email..."
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
-            totalFilteredCount={filteredOrders.length}
+            totalFilteredCount={pagination.total}
             totalCount={rawOrdersCount}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={handleResetFilters}
@@ -459,10 +462,39 @@ function Orders() {
                 </tbody>
               </table>
             </div>
-            {/* Row click hint */}
-            <p className="px-6 py-3 text-[11px] text-on-surface-variant/60 border-t border-outline-variant/20">
-              Click any row to view details and change status
-            </p>
+            {pagination.pages > 1 ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/30 px-6 py-3.5 text-xs text-on-surface-variant">
+                <span className="font-label-mono text-[10px] uppercase tracking-wider">
+                  Page {pagination.page} of {pagination.pages} ·{" "}
+                  {pagination.total}{" "}
+                  {pagination.total === 1 ? "order" : "orders"}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={page <= 1 || loading}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="cursor-pointer rounded-lg border border-outline-variant/50 bg-surface-container-low px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors hover:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={page >= pagination.pages || loading}
+                    onClick={() =>
+                      setPage((p) => Math.min(pagination.pages, p + 1))
+                    }
+                    className="cursor-pointer rounded-lg border border-outline-variant/50 bg-surface-container-low px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors hover:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="px-6 py-3 text-[11px] text-on-surface-variant/60 border-t border-outline-variant/20">
+                Click any row to view details and change status
+              </p>
+            )}
           </section>
         </div>
       </main>

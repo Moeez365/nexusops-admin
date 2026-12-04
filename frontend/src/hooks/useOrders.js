@@ -1,8 +1,8 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { getOrders, getOrderStats, updateOrderStatus as apiUpdateOrderStatus } from "../api/orders";
 import { getStoreSettings } from "../api/settings";
 import { formatCurrency, formatDate } from "../utils";
-import { ORDER_SUMMARY_CARDS, ORDER_STATUS_FILTERS } from "../constants/orders";
+import { ORDER_SUMMARY_CARDS } from "../constants/orders";
 
 export const ORDER_STATUS_CHOICES = Object.freeze([
   "Pending",
@@ -12,80 +12,172 @@ export const ORDER_STATUS_CHOICES = Object.freeze([
   "Cancelled",
 ]);
 
+const DEFAULT_PAGINATION = { total: 0, page: 1, limit: 20, pages: 1 };
+const DEFAULT_STATUS_COUNTS = {
+  All: 0,
+  Pending: 0,
+  Processing: 0,
+  Shipped: 0,
+  Delivered: 0,
+  Cancelled: 0,
+};
+const PAGE_LIMIT = 20;
+const SEARCH_DEBOUNCE_MS = 300;
+
+const isCanceledRequest = (error) =>
+  error?.name === "CanceledError" ||
+  error?.name === "AbortError" ||
+  error?.code === "ERR_CANCELED";
+
 /**
- * Custom hook encapsulating order data fetching, filtering, sorting, and optimistic status updates
+ * Custom hook encapsulating order data fetching, server-side filtering/sorting/pagination,
+ * and optimistic status updates.
  */
 export function useOrders() {
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
   const [summaryCards, setSummaryCards] = useState(ORDER_SUMMARY_CARDS);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusTab, setStatusTab] = useState("All");
-  const [sortBy, setSortBy] = useState("newest");
+  const [defaultCurrency, setDefaultCurrency] = useState("USD");
+  const [tabCounts, setTabCounts] = useState(DEFAULT_STATUS_COUNTS);
+  const [pagination, setPagination] = useState(DEFAULT_PAGINATION);
+
+  const [searchQuery, setSearchQueryState] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+  const [statusTab, setStatusTabState] = useState("All");
+  const [sortBy, setSortByState] = useState("newest");
+  const [page, setPage] = useState(1);
+  const [reloadTick, setReloadTick] = useState(0);
+
   const [updatingOrderId, setUpdatingOrderId] = useState(null);
   const [notification, setNotification] = useState(null);
   const [drawerOrder, setDrawerOrder] = useState(null);
 
-  const fetchOrdersData = useCallback(async () => {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Fetch summary stats and store currency once on mount
+  useEffect(() => {
+    let ignore = false;
+    async function loadMeta() {
+      const [statsRes, settingsRes] = await Promise.allSettled([
+        getOrderStats(),
+        getStoreSettings(),
+      ]);
+      if (ignore) return;
+      if (statsRes.status === "fulfilled" && statsRes.value?.data?.summaryCards) {
+        setSummaryCards(statsRes.value.data.summaryCards);
+      }
+      if (
+        settingsRes.status === "fulfilled" &&
+        settingsRes.value?.data?.commerce?.defaultCurrency
+      ) {
+        setDefaultCurrency(settingsRes.value.data.commerce.defaultCurrency);
+      }
+    }
+    loadMeta();
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // Fetch paginated orders whenever filters, sort, or page change
+  useEffect(() => {
+    const controller = new AbortController();
     setIsLoading(true);
     setErrorMessage(null);
 
-    try {
-      const [ordersRes, statsRes, settingsRes] = await Promise.all([
-        getOrders().catch(() => ({ data: [] })),
-        getOrderStats().catch(() => ({ data: null })),
-        getStoreSettings().catch(() => ({ data: null })),
-      ]);
+    async function loadOrders() {
+      try {
+        const ordersRes = await getOrders(
+          {
+            status: statusTab === "All" ? undefined : statusTab,
+            search: debouncedSearchQuery.trim() || undefined,
+            sortBy,
+            page,
+            limit: PAGE_LIMIT,
+          },
+          controller.signal
+        );
 
-      const defaultCurrency = settingsRes?.data?.commerce?.defaultCurrency || "USD";
+        if (Array.isArray(ordersRes?.data)) {
+          const mappedOrders = ordersRes.data.map((order) => {
+            const rawTotal = order.total;
+            const numericTotal = typeof rawTotal === "number" ? rawTotal : 0;
+            const formattedTotal =
+              typeof rawTotal === "number"
+                ? formatCurrency(rawTotal, order.currency || defaultCurrency)
+                : rawTotal;
 
-      if (Array.isArray(ordersRes?.data)) {
-        const mappedOrders = ordersRes.data.map((order) => {
-          const rawTotal = order.total;
-          const numericTotal = typeof rawTotal === "number" ? rawTotal : 0;
-          const formattedTotal =
-            typeof rawTotal === "number"
-              ? formatCurrency(rawTotal, order.currency || defaultCurrency)
-              : rawTotal;
+            const productName =
+              order.product ||
+              (order.items?.[0]?.name
+                ? `${order.items[0].name}${order.items.length > 1 ? ` (+${order.items.length - 1} more)` : ""}`
+                : "Bespoke Order");
 
-          const productName =
-            order.product ||
-            (order.items?.[0]?.name
-              ? `${order.items[0].name}${order.items.length > 1 ? ` (+${order.items.length - 1} more)` : ""}`
-              : "Bespoke Order");
+            return {
+              id: order.orderNumber || order.id || order._id,
+              rawId: order._id || order.id,
+              customer: order.customer || "Guest Client",
+              email: order.email || "No email",
+              product: productName,
+              date: formatDate(order.createdAt),
+              rawDate: order.createdAt,
+              status: order.status || "Pending",
+              total: formattedTotal,
+              numericTotal,
+            };
+          });
 
-          return {
-            id: order.orderNumber || order.id || order._id,
-            rawId: order._id || order.id,
-            customer: order.customer || "Guest Client",
-            email: order.email || "No email",
-            product: productName,
-            date: formatDate(order.createdAt),
-            rawDate: order.createdAt,
-            status: order.status || "Pending",
-            total: formattedTotal,
-            numericTotal,
-          };
-        });
+          setOrders(mappedOrders);
+        }
 
-        setOrders(mappedOrders);
+        if (ordersRes?.statusCounts) {
+          setTabCounts({ ...DEFAULT_STATUS_COUNTS, ...ordersRes.statusCounts });
+        }
+        if (ordersRes?.pagination) {
+          setPagination(ordersRes.pagination);
+        } else {
+          const fallbackTotal = Array.isArray(ordersRes?.data) ? ordersRes.data.length : 0;
+          setPagination({ total: fallbackTotal, page, limit: PAGE_LIMIT, pages: 1 });
+        }
+      } catch (err) {
+        if (isCanceledRequest(err)) return;
+        const message = err?.response?.data?.message || err.message || "Failed to load orders";
+        setErrorMessage(message);
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
-
-      if (statsRes?.data?.summaryCards) {
-        setSummaryCards(statsRes.data.summaryCards);
-      }
-    } catch (err) {
-      const message = err?.response?.data?.message || err.message || "Failed to load orders";
-      setErrorMessage(message);
-    } finally {
-      setIsLoading(false);
     }
+
+    loadOrders();
+    return () => controller.abort();
+  }, [statusTab, debouncedSearchQuery, sortBy, page, defaultCurrency, reloadTick]);
+
+  const setSearchQuery = useCallback((value) => {
+    setSearchQueryState(value);
+    setPage(1);
   }, []);
 
-  useEffect(() => {
-    fetchOrdersData();
-  }, [fetchOrdersData]);
+  const setStatusTab = useCallback((value) => {
+    setStatusTabState(value);
+    setPage(1);
+  }, []);
+
+  const setSortBy = useCallback((value) => {
+    setSortByState(value);
+    setPage(1);
+  }, []);
+
+  const reloadOrders = useCallback(() => {
+    setReloadTick((t) => t + 1);
+  }, []);
 
   const updateOrderStatus = useCallback(
     async (order, newStatus) => {
@@ -113,11 +205,12 @@ export function useOrders() {
           message: `Order ${order.id} status changed to ${newStatus}`,
         });
 
-        // Refresh stats in background
+        // Refresh stats and tab counts in background
         const statsRes = await getOrderStats().catch(() => null);
         if (statsRes?.data?.summaryCards) {
           setSummaryCards(statsRes.data.summaryCards);
         }
+        setReloadTick((t) => t + 1);
       } catch (err) {
         // Rollback on error
         setOrders((prev) =>
@@ -139,48 +232,20 @@ export function useOrders() {
     []
   );
 
-  const tabCounts = useMemo(() => {
-    const counts = { All: orders.length };
-    ORDER_STATUS_FILTERS.forEach((st) => {
-      if (st === "All") return;
-      counts[st] = orders.filter((o) => o.status === st).length;
-    });
-    return counts;
-  }, [orders]);
-
-  const filteredOrders = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    const list = orders.filter((order) => {
-      const matchesStatus = statusTab === "All" || order.status === statusTab;
-      const matchesSearch =
-        !query ||
-        order.id.toLowerCase().includes(query) ||
-        order.customer.toLowerCase().includes(query) ||
-        order.email.toLowerCase().includes(query) ||
-        order.product.toLowerCase().includes(query);
-      return matchesStatus && matchesSearch;
-    });
-
-    return [...list].sort((a, b) => {
-      const numA = typeof a.numericTotal === "number" ? a.numericTotal : 0;
-      const numB = typeof b.numericTotal === "number" ? b.numericTotal : 0;
-      if (sortBy === "total_desc") return numB - numA;
-      if (sortBy === "total_asc") return numA - numB;
-      if (sortBy === "customer_asc") return a.customer.localeCompare(b.customer);
-      if (sortBy === "oldest") return a.id.localeCompare(b.id);
-      return b.id.localeCompare(a.id);
-    });
-  }, [orders, searchQuery, statusTab, sortBy]);
-
   const handleResetFilters = useCallback(() => {
-    setStatusTab("All");
-    setSearchQuery("");
-    setSortBy("newest");
+    setStatusTabState("All");
+    setSearchQueryState("");
+    setDebouncedSearchQuery("");
+    setSortByState("newest");
+    setPage(1);
   }, []);
 
   return {
-    orders: filteredOrders,
-    rawOrdersCount: orders.length,
+    orders,
+    rawOrdersCount: tabCounts.All ?? pagination.total,
+    pagination,
+    page,
+    setPage,
     isLoading,
     errorMessage,
     hasError: Boolean(errorMessage),
@@ -199,9 +264,8 @@ export function useOrders() {
     setDrawerOrder,
     updateOrderStatus,
     handleResetFilters,
-    reloadOrders: fetchOrdersData,
+    reloadOrders,
   };
 }
 
 export default useOrders;
-
