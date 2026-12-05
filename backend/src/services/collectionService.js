@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Collection from "../models/collectionModel.js";
 import { escapeRegex } from "../utils/sanitize.js";
+import { enqueueEmbedding } from "../utils/enqueueEmbedding.js";
 
 const COLLECTION_POPULATION = [
   { path: "image" },
@@ -10,7 +11,10 @@ const COLLECTION_POPULATION = [
 /**
  * Create or update collection
  */
-export const createOrUpdateCollection = async (collectionData, collectionId) => {
+export const createOrUpdateCollection = async (
+  collectionData,
+  collectionId,
+) => {
   if (collectionId) {
     if (!mongoose.Types.ObjectId.isValid(collectionId)) {
       const error = new Error("Invalid collection ID");
@@ -18,22 +22,27 @@ export const createOrUpdateCollection = async (collectionData, collectionId) => 
       throw error;
     }
 
-    const updatedCollection = await Collection.findByIdAndUpdate(collectionId, collectionData, {
-      new: true,
-      runValidators: true,
-    }).populate(COLLECTION_POPULATION);
+    const updatedCollection = await Collection.findByIdAndUpdate(
+      collectionId,
+      collectionData,
+      {
+        new: true,
+        runValidators: true,
+      },
+    ).populate(COLLECTION_POPULATION);
 
     if (!updatedCollection) {
       const error = new Error("Collection not found");
       error.statusCode = 404;
       throw error;
     }
-
+    if(updatedCollection.name || updatedCollection.description) await enqueueEmbedding({ id: collectionId, name: "Collection" });
     return { collection: updatedCollection, isNew: false };
   }
 
   const newCollection = await Collection.create(collectionData);
   await newCollection.populate(COLLECTION_POPULATION);
+  await enqueueEmbedding({ id: newCollection._id, name: "Collection" });
 
   return { collection: newCollection, isNew: true };
 };
@@ -86,15 +95,16 @@ export const getCollectionsList = async (queryParams = {}) => {
     .sort(sortQuery)
     .populate(COLLECTION_POPULATION);
 
-  const [totalCount, activeCount, draftCount, hasProductsCount, emptyCount] = await Promise.all([
-    Collection.countDocuments(),
-    Collection.countDocuments({ isActive: true }),
-    Collection.countDocuments({ isActive: false }),
-    Collection.countDocuments({ "products.0": { $exists: true } }),
-    Collection.countDocuments({
-      $or: [{ products: { $exists: false } }, { products: { $size: 0 } }],
-    }),
-  ]);
+  const [totalCount, activeCount, draftCount, hasProductsCount, emptyCount] =
+    await Promise.all([
+      Collection.countDocuments(),
+      Collection.countDocuments({ isActive: true }),
+      Collection.countDocuments({ isActive: false }),
+      Collection.countDocuments({ "products.0": { $exists: true } }),
+      Collection.countDocuments({
+        $or: [{ products: { $exists: false } }, { products: { $size: 0 } }],
+      }),
+    ]);
 
   const tabCounts = {
     all: totalCount,
@@ -121,7 +131,9 @@ export const getCollectionById = async (collectionId) => {
     throw error;
   }
 
-  const collection = await Collection.findById(collectionId).populate(COLLECTION_POPULATION);
+  const collection = await Collection.findById(collectionId).populate(
+    COLLECTION_POPULATION,
+  );
   if (!collection) {
     const error = new Error("Collection not found");
     error.statusCode = 404;
@@ -141,17 +153,21 @@ export const updateCollectionDetails = async (collectionId, updateData) => {
     throw error;
   }
 
-  const collection = await Collection.findByIdAndUpdate(collectionId, updateData, {
-    new: true,
-    runValidators: true,
-  }).populate(COLLECTION_POPULATION);
+  const collection = await Collection.findByIdAndUpdate(
+    collectionId,
+    updateData,
+    {
+      new: true,
+      runValidators: true,
+    },
+  ).populate(COLLECTION_POPULATION);
 
   if (!collection) {
     const error = new Error("Collection not found");
     error.statusCode = 404;
     throw error;
   }
-
+  if(collection.name || collection.description) await enqueueEmbedding({ id: collectionId, name: "Collection" });
   return collection;
 };
 
@@ -174,4 +190,3 @@ export const removeCollection = async (collectionId) => {
 
   return collection;
 };
-

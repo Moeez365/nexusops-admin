@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import Product from "../models/productModel.js";
 import Collection from "../models/collectionModel.js";
 import { escapeRegex } from "../utils/sanitize.js";
-import { embeddingQueue } from "../queue/embeddingQueue.js";
 import { enqueueEmbedding } from "../utils/enqueueEmbedding.js";
 /**
  * Synchronize product reference inside assigned collections

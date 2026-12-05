@@ -5,7 +5,7 @@ const embeddingsSchema = new mongoose.Schema(
     entityType: {
       type: String,
       required: true,
-      enum:["Product", "Collection", "Order"]
+      enum:["Product", "Collection"]
     },
     entityId: {
       type: mongoose.Schema.Types.ObjectId,
