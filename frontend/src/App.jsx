@@ -9,6 +9,7 @@ import Collection from "./pages/Collection";
 import AddCollection from "./pages/AddCollection";
 import Orders from "./pages/Orders";
 import CreateOrder from "./pages/CreateOrder";
+import EditOrder from "./pages/EditOrder";
 import Settings from "./pages/Settings";
 import Analytics from "./pages/Analytics";
 import Customers from "./pages/Customers";
@@ -300,6 +301,7 @@ function App() {
               <Route path="/orders">
                 <Route index element={<Orders />} />
                 <Route path="create-order" element={<CreateOrder />} />
+                <Route path=":id/edit" element={<EditOrder />} />
               </Route>
               <Route path="/settings" element={<Settings />} />
               <Route path="/inventory">

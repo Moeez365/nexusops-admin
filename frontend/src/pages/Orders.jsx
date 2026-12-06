@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import ListFilterToolbar, {
   ToolbarSelect,
@@ -232,6 +233,8 @@ function OrderDrawer({ order, onClose, onStatusChange, updatingOrderId }) {
 
 // ── Main Orders Page ─────────────────────────────────────────────────────────
 function Orders() {
+  const navigate = useNavigate();
+
   const {
     orders: filteredOrders,
     rawOrdersCount,
@@ -255,6 +258,11 @@ function Orders() {
     updateOrderStatus: handleStatusChange,
     handleResetFilters,
   } = useOrders();
+
+  const handleEditOrder = (id) => {
+    if (!id) return;
+    navigate(`/orders/${encodeURIComponent(id)}/edit`);
+  };
 
   const orderTabs = useMemo(
     () => ORDER_STATUS_FILTERS.map((st) => ({ id: st, label: st, count: tabCounts[st] ?? 0 })),
@@ -412,7 +420,7 @@ function Orders() {
                       return (
                         <tr
                           key={order.id}
-                          onClick={() => setDrawerOrder(order)}
+                          onClick={() => handleEditOrder(order.id)}
                           className={`cursor-pointer transition-colors hover:bg-primary/5 ${isOpen ? "bg-primary/5" : ""}`}
                         >
                           <td className="px-6 py-4 font-label-mono text-xs font-semibold text-primary">
