@@ -202,16 +202,6 @@ function App() {
                     menu
                   </span>
                 </button>
-                <div
-                  className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-outline-variant/60 bg-surface-container-high"
-                  title="NexaOps Admin · Operations Console"
-                >
-                  <img
-                    className="h-full w-full object-cover"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1CCh3L_4fxaMQP_SjCCOWhCoeuW4uNZjofWLrDFO5cLDc_b3HrWBYyML-9cNyGVCDuBrFNyO-JPKM0PHkhLMA0SmeBLokox0Zp840I_aBH1XwDA69EdHLFaJqbRhjTqMJUYdMBhSD5kyyvBoWyQRHJlCfIm1dxys6kEt_hwsAz40FWUjLjvzNxmTrGwL_Im2kIQ9z2AOTaoDlKzPDVhw6EgoT8zR_x_-7QoOwHg7wPhkojGZHKPP_WaWYHJGWXX0DURq1zJzyyNAo"
-                    alt="NexaOps Admin"
-                  />
-                </div>
               </div>
             ) : (
               <div className="mb-6 flex flex-col">
@@ -230,23 +220,6 @@ function App() {
                       menu_open
                     </span>
                   </button>
-                </div>
-                <div className="mt-5 flex items-center rounded-xl border border-outline-variant/40 bg-surface-container/60 p-2.5 transition-colors hover:bg-primary/5">
-                  <div className="mr-3 flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-outline-variant/60 bg-surface-container-high">
-                    <img
-                      className="h-full w-full object-cover"
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1CCh3L_4fxaMQP_SjCCOWhCoeuW4uNZjofWLrDFO5cLDc_b3HrWBYyML-9cNyGVCDuBrFNyO-JPKM0PHkhLMA0SmeBLokox0Zp840I_aBH1XwDA69EdHLFaJqbRhjTqMJUYdMBhSD5kyyvBoWyQRHJlCfIm1dxys6kEt_hwsAz40FWUjLjvzNxmTrGwL_Im2kIQ9z2AOTaoDlKzPDVhw6EgoT8zR_x_-7QoOwHg7wPhkojGZHKPP_WaWYHJGWXX0DURq1zJzyyNAo"
-                      alt="NexaOps Admin"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate font-title-md text-xs leading-tight text-on-surface">
-                      NexaOps Admin
-                    </p>
-                    <p className="truncate font-label-mono text-[9px] uppercase tracking-widest text-on-surface-variant">
-                      Operations Console
-                    </p>
-                  </div>
                 </div>
               </div>
             )}
