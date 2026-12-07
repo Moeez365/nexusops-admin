@@ -330,6 +330,24 @@ function Inventory() {
       <PageHeader title="Products" buttonLabel="Add New" />
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-6">
         <div className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-8">
+          <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <span className="font-label-mono text-label-mono uppercase tracking-[0.25em] text-primary">
+                Product catalog
+              </span>
+              <h2 className="mt-2 font-headline-lg text-headline-lg">
+                Products
+              </h2>
+              <p className="mt-1 font-body-base text-body-base text-on-surface-variant">
+                Manage your product catalog, pricing, and inventory.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant">
+              <span className="h-2 w-2 rounded-full bg-primary" />
+              {tabCounts.all} total products
+            </div>
+          </div>
+
           <ListFilterToolbar
             tabs={productTabs}
             activeTab={statusTab}
