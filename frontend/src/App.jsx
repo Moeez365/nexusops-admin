@@ -14,6 +14,7 @@ import Settings from "./pages/Settings";
 import Analytics from "./pages/Analytics";
 import Customers from "./pages/Customers";
 import AddCustomer from "./pages/AddCustomer";
+import Login from "./pages/Login";
 import NexaOpsLogo from "./components/NexaOpsLogo";
 import {
   NAV_ITEMS,
@@ -289,32 +290,33 @@ function App() {
               )}
             </div>
           </aside>
-          <div className="min-w-0 flex-1">
-            <Routes>
-              <Route index element={<Dashboard />} />
-              <Route path="/analytics" element={<Analytics />} />
-              <Route path="/customers">
-                <Route index element={<Customers />} />
-                <Route path="add-customer" element={<AddCustomer />} />
-              </Route>
-              <Route path="/about" element={<About />} />
-              <Route path="/orders">
-                <Route index element={<Orders />} />
-                <Route path="create-order" element={<CreateOrder />} />
-                <Route path=":id/edit" element={<EditOrder />} />
-              </Route>
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/inventory">
-                <Route index element={<Inventory />} />
-                <Route path="add-product" element={<AddProduct />} />
-              </Route>
-              <Route path="/media-gallery" element={<MediaGallery />} />
-              <Route path="/collections">
-                <Route index element={<Collection />} />
-                <Route path="add-collection" element={<AddCollection />} />
-              </Route>
-            </Routes>
-          </div>
+           <div className="min-w-0 flex-1">
+             <Routes>
+               <Route path="/login" element={<Login />} />
+               <Route index element={<Dashboard />} />
+               <Route path="/analytics" element={<Analytics />} />
+               <Route path="/customers">
+                 <Route index element={<Customers />} />
+                 <Route path="add-customer" element={<AddCustomer />} />
+               </Route>
+               <Route path="/about" element={<About />} />
+               <Route path="/orders">
+                 <Route index element={<Orders />} />
+                 <Route path="create-order" element={<CreateOrder />} />
+                 <Route path=":id/edit" element={<EditOrder />} />
+               </Route>
+               <Route path="/settings" element={<Settings />} />
+               <Route path="/inventory">
+                 <Route index element={<Inventory />} />
+                 <Route path="add-product" element={<AddProduct />} />
+               </Route>
+               <Route path="/media-gallery" element={<MediaGallery />} />
+               <Route path="/collections">
+                 <Route index element={<Collection />} />
+                 <Route path="add-collection" element={<AddCollection />} />
+               </Route>
+             </Routes>
+           </div>
         </div>
       </div>
     </BrowserRouter>
