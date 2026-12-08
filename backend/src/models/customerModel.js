@@ -45,13 +45,13 @@ const addressSchema = new mongoose.Schema(
 export const CUSTOMER_TIERS = Object.freeze(["VIP", "Active", "New"]);
 
 /**
- * User / Customer Schema
+ * Customer Schema
  *
  * Exclusively represents storefront shopping clients and luxury patrons.
  * Includes security protection (password excluded by default on queries),
  * e-commerce telemetry (total spent, orders count, tiers), and address profiles.
  */
-const userSchema = new mongoose.Schema(
+const customerSchema = new mongoose.Schema(
   {
     name: {
       type: String,
@@ -139,13 +139,13 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// add the index in user schema
-userSchema.index({ createdAt: 1 });
+// add the index in customer schema
+customerSchema.index({ createdAt: 1 });
 
 /**
- * Virtual: Generates 2-letter uppercase initials from user name (e.g., "SL" for "Sophia Laurent")
+ * Virtual: Generates 2-letter uppercase initials from customer name (e.g., "SL" for "Sophia Laurent")
  */
-userSchema.virtual("initials").get(function () {
+customerSchema.virtual("initials").get(function () {
   if (!this.name) return "";
   return this.name
     .split(" ")
@@ -159,9 +159,10 @@ userSchema.virtual("initials").get(function () {
 /**
  * Text search index across name, email, and location for fast customer lookups
  */
-userSchema.index({ name: "text", email: "text", location: "text" });
+customerSchema.index({ name: "text", email: "text", location: "text" });
 
-const User = mongoose.model("User", userSchema);
+// Keep the existing collection so renaming the model preserves customer records.
+const Customer = mongoose.model("Customer", customerSchema, "users");
 
-export default User;
+export default Customer;
 

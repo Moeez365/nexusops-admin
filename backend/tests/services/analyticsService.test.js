@@ -7,7 +7,7 @@ import {
   aggregateDayMetrics,
 } from "../../src/services/analyticsService.js";
 import Order from "../../src/models/orderModel.js";
-import User from "../../src/models/userModel.js";
+import Customer from "../../src/models/customerModel.js";
 import app from "../../src/app.js";
 
 describe("Analytics Service - Boilerplate Tests", () => {
@@ -96,7 +96,7 @@ describe("Analytics Service - Boilerplate Tests", () => {
         capturedMatch = pipeline[0].$match;
         return [{ totalRevenue: 1500, totalOrders: 3, totalSales: 5 }];
       });
-      t.mock.method(User, "countDocuments", async () => 2);
+      t.mock.method(Customer, "countDocuments", async () => 2);
 
       const metrics = await aggregateDayMetrics("2026-12-02");
 

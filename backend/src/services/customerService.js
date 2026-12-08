@@ -1,12 +1,12 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import User, { CUSTOMER_TIERS } from "../models/userModel.js";
+import Customer, { CUSTOMER_TIERS } from "../models/customerModel.js";
 import { escapeRegex } from "../utils/sanitize.js";
 
 /**
- * Fetch users/customers list with filtering (tier), search, sorting, and pagination
+ * Fetch customers list with filtering (tier), search, sorting, and pagination
  */
-export const getUsersList = async (queryParams = {}) => {
+export const getCustomersList = async (queryParams = {}) => {
   const {
     search,
     tier,
@@ -55,17 +55,17 @@ export const getUsersList = async (queryParams = {}) => {
   const parsedLimit = Math.max(1, Math.min(100, parseInt(limit, 10) || 20));
   const skip = (parsedPage - 1) * parsedLimit;
 
-  const [users, total] = await Promise.all([
-    User.find(filter).sort(sortQuery).skip(skip).limit(parsedLimit),
-    User.countDocuments(filter),
+  const [customers, total] = await Promise.all([
+    Customer.find(filter).sort(sortQuery).skip(skip).limit(parsedLimit),
+    Customer.countDocuments(filter),
   ]);
 
   // Tab aggregation counts for customer tiers
   const [allCount, vipCount, activeCount, newCount] = await Promise.all([
-    User.countDocuments(),
-    User.countDocuments({ tier: "VIP" }),
-    User.countDocuments({ tier: "Active" }),
-    User.countDocuments({ tier: "New" }),
+    Customer.countDocuments(),
+    Customer.countDocuments({ tier: "VIP" }),
+    Customer.countDocuments({ tier: "Active" }),
+    Customer.countDocuments({ tier: "New" }),
   ]);
 
   const tierCounts = {
@@ -76,7 +76,7 @@ export const getUsersList = async (queryParams = {}) => {
   };
 
   return {
-    users,
+    customers,
     total,
     tierCounts,
     pagination: {
@@ -89,29 +89,29 @@ export const getUsersList = async (queryParams = {}) => {
 };
 
 /**
- * Fetch a single user by ID
+ * Fetch a single customer by ID
  */
-export const fetchUserById = async (userId) => {
-  if (!mongoose.Types.ObjectId.isValid(userId)) {
-    const error = new Error("Invalid user ID");
+export const fetchCustomerById = async (customerId) => {
+  if (!mongoose.Types.ObjectId.isValid(customerId)) {
+    const error = new Error("Invalid customer ID");
     error.statusCode = 400;
     throw error;
   }
 
-  const user = await User.findById(userId);
-  if (!user) {
-    const error = new Error("User not found");
+  const customer = await Customer.findById(customerId);
+  if (!customer) {
+    const error = new Error("Customer not found");
     error.statusCode = 404;
     throw error;
   }
 
-  return user;
+  return customer;
 };
 
 /**
- * Create a new user account
+ * Create a new customer account
  */
-export const createUserAccount = async (payload = {}) => {
+export const createCustomerAccount = async (payload = {}) => {
   const { email } = payload;
   if (!email) {
     const error = new Error("Email is required");
@@ -119,9 +119,9 @@ export const createUserAccount = async (payload = {}) => {
     throw error;
   }
 
-  const existingUser = await User.findOne({ email});
-  if (existingUser) {
-    const error = new Error("A user with this email address already exists");
+  const existingCustomer = await Customer.findOne({ email});
+  if (existingCustomer) {
+    const error = new Error("A customer with this email address already exists");
     error.statusCode = 409;
     throw error;
   }
@@ -132,17 +132,17 @@ export const createUserAccount = async (payload = {}) => {
     payload.password = await bcrypt.hash(payload.password, 10);
   }
 
-  const user = await User.create(payload);
-  let {password, ...safeUser} = user.toObject();
-  return safeUser;
+  const customer = await Customer.create(payload);
+  let {password, ...safeCustomer} = customer.toObject();
+  return safeCustomer;
 };
 
 /**
- * Update user details
+ * Update customer details
  */
-export const updateUserDetails = async (userId, updatePayload = {}) => {
-  if (!mongoose.Types.ObjectId.isValid(userId)) {
-    const error = new Error("Invalid user ID");
+export const updateCustomerDetails = async (customerId, updatePayload = {}) => {
+  if (!mongoose.Types.ObjectId.isValid(customerId)) {
+    const error = new Error("Invalid customer ID");
     error.statusCode = 400;
     throw error;
   }
@@ -151,12 +151,12 @@ export const updateUserDetails = async (userId, updatePayload = {}) => {
 
   // Prevent duplicate email collisions if updating email
   if (nextPayload.email) {
-    const existing = await User.findOne({
+    const existing = await Customer.findOne({
       email: nextPayload.email,
-      _id: { $ne: userId },
+      _id: { $ne: customerId },
     });
     if (existing) {
-      const error = new Error("Another user is already registered with this email");
+      const error = new Error("Another customer is already registered with this email");
       error.statusCode = 409;
       throw error;
     }
@@ -177,53 +177,53 @@ export const updateUserDetails = async (userId, updatePayload = {}) => {
     delete nextPayload.password;
   }
 
-  const updatedUser = await User.findByIdAndUpdate(userId, nextPayload, {
+  const updatedCustomer = await Customer.findByIdAndUpdate(customerId, nextPayload, {
     new: true,
     runValidators: true,
   });
 
-  if (!updatedUser) {
-    const error = new Error("User not found");
+  if (!updatedCustomer) {
+    const error = new Error("Customer not found");
     error.statusCode = 404;
     throw error;
   }
 
-  return updatedUser;
+  return updatedCustomer;
 };
 
 /**
- * Delete a user
+ * Delete a customer
  */
-export const removeUserAccount = async (userId) => {
-  if (!mongoose.Types.ObjectId.isValid(userId)) {
-    const error = new Error("Invalid user ID");
+export const removeCustomerAccount = async (customerId) => {
+  if (!mongoose.Types.ObjectId.isValid(customerId)) {
+    const error = new Error("Invalid customer ID");
     error.statusCode = 400;
     throw error;
   }
 
-  const deletedUser = await User.findByIdAndDelete(userId);
-  if (!deletedUser) {
-    const error = new Error("User not found");
+  const deletedCustomer = await Customer.findByIdAndDelete(customerId);
+  if (!deletedCustomer) {
+    const error = new Error("Customer not found");
     error.statusCode = 404;
     throw error;
   }
 
-  return deletedUser;
+  return deletedCustomer;
 };
 
 /**
- * Compute user directory KPI statistics matching frontend Customers view
+ * Compute customer directory KPI statistics matching frontend Customers view
  */
-export const getUserStatsMetrics = async () => {
+export const getCustomerStatsMetrics = async () => {
   const startOfMonth = new Date();
   startOfMonth.setDate(1);
   startOfMonth.setHours(0, 0, 0, 0);
 
   const [totalCustomers, vipPatrons, newThisMonth, spendAggregate] = await Promise.all([
-    User.countDocuments(),
-    User.countDocuments({ tier: "VIP" }),
-    User.countDocuments({ createdAt: { $gte: startOfMonth } }),
-    User.aggregate([
+    Customer.countDocuments(),
+    Customer.countDocuments({ tier: "VIP" }),
+    Customer.countDocuments({ createdAt: { $gte: startOfMonth } }),
+    Customer.aggregate([
       { $group: { _id: null, totalSpent: { $sum: "$totalSpent" } } },
     ]),
   ]);

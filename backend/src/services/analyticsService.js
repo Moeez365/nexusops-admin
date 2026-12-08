@@ -1,6 +1,6 @@
 import DailyAnalytics from "../models/dailyAnalyticsModel.js";
 import Order from "../models/orderModel.js";
-import User from "../models/userModel.js";
+import Customer from "../models/customerModel.js";
 
 /**
  * Format a Date object into a canonical "YYYY-MM-DD" string (UTC).
@@ -138,7 +138,7 @@ export const aggregateDayMetrics = async (dateKey) => {
         },
       },
     ]),
-    User.countDocuments({
+    Customer.countDocuments({
       createdAt: { $gte: dayStart, $lte: dayEnd },
     }),
   ]);
@@ -248,8 +248,8 @@ export const fetchDailyAnalytics = async () => {
         },
       },
     ]),
-    User.countDocuments({ createdAt: { $gte: todayDate } }),
-    User.countDocuments({ createdAt: { $gte: yesterDay, $lt: todayDate } }),
+    Customer.countDocuments({ createdAt: { $gte: todayDate } }),
+    Customer.countDocuments({ createdAt: { $gte: yesterDay, $lt: todayDate } }),
   ]);
 
   const todayMap = new Map(
@@ -417,8 +417,8 @@ export const fetchYearlyAnalytics = async () => {
         },
       },
     ]),
-    User.countDocuments({ createdAt: { $gte: thisYearStart } }),
-    User.countDocuments({ createdAt: { $gte: lastYearStart, $lt: thisYearStart } }),
+    Customer.countDocuments({ createdAt: { $gte: thisYearStart } }),
+    Customer.countDocuments({ createdAt: { $gte: lastYearStart, $lt: thisYearStart } }),
   ]);
 
   const thisMap = new Map((res?.thisYearStats || []).map((m) => [m._id, m]));
@@ -493,11 +493,11 @@ export const fetchCategoryShare = async () => {
 };
 
 /**
- * Computes store conversion & fulfillment funnel from Users and Orders.
+ * Computes store conversion & fulfillment funnel from Customers and Orders.
  */
 export const fetchConversionFunnel = async () => {
   const [registeredPatrons, ordersPlaced, confirmedOrders, deliveredOrders] = await Promise.all([
-    User.countDocuments(),
+    Customer.countDocuments(),
     Order.countDocuments({ status: { $ne: "Cancelled" } }),
     Order.countDocuments({
       $or: [
