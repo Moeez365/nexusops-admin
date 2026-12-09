@@ -19,12 +19,13 @@
 
 ### Key Features
 
-* **Executive Analytics & Telemetry**: Dual-axis composed SVG revenue and volume velocity charts, conversion funnels, regional demand tracking, and real-time KPI metrics.
-* **Order Management & Workflow**: Interactive status transition pipeline (`Pending` $\rightarrow$ `Processing` $\rightarrow$ `Shipped` $\rightarrow$ `Delivered`), optimistic updates with rollback, quick drawer inspection, and CSV/ID clipboard utilities.
-* **Product Catalog & Inventory**: Granular pricing tiers, comparison values, dynamic stock monitors (`active`, `low_stock`, `out_of_stock`, `draft`), and synchronized multi-collection assignment.
+* **Executive Analytics & Telemetry**: Dedicated `/api/analytics` & `/api/analytics/details` endpoints powering `Analytics.jsx` (period switchers, conversion funnel, regional demand) and a minimal Shopify-style `Dashboard.jsx` overview backed by `DailyAnalytics` rollups.
+* **Order Management & Pagination**: Server-side paginated orders (`GET /api/orders`), status transition pipeline (`Pending` → `Processing` → `Shipped` → `Delivered`), optimistic updates with rollback, slide-over drawer, and `EditOrder.jsx`.
+* **Product Catalog & AI Embeddings**: Granular pricing, stock monitors (`active`, `low_stock`, `out_of_stock`, `draft`), multi-collection sync, and BullMQ + Redis + Google AI (`gemini-embedding-2`) background embedding generation.
+* **Customers & Staff Separation**: Dedicated Customer directory (`customerModel.js`, `Customers.jsx`, `AddCustomer.jsx`) with tier counts & pagination, separate from `staff_users` (`userModels.js`).
 * **Cloudinary Media Pipeline**: Drag-and-drop bulk uploads, automated temporary file unlinking, image CDN hosting, and asset gallery selection.
 * **Collection Architecture**: Visual lookbooks, parent-child categorization, and auto-computed product counts.
-* **Enterprise Store Configuration**: Masked payment secrets (Stripe, PayPal, Bank Wire, Escrow), logistics transit nodes, multi-currency support, and live toggle rules.
+* **Enterprise Store Configuration**: 5-tab Settings console with masked payment secrets (Stripe, PayPal, Bank Wire, Escrow), logistics transit nodes, multi-currency support, and live toggle rules.
 
 ---
 
@@ -40,52 +41,67 @@ nexusops-admin/
 │   ├── src/
 │   │   ├── utils/
 │   │   │   ├── asyncHandler.js       # Global async wrapper forwarding to next(error)
+│   │   │   ├── cloudinaryUpload.js   # Cloudinary upload & delete helpers
+│   │   │   ├── enqueueEmbedding.js   # Fault-tolerant BullMQ embedding enqueue helper
+│   │   │   ├── googleAi.js           # Gemini embedding-2 helper (768-dim)
 │   │   │   ├── sanitize.js           # escapeRegex utility guarding against ReDoS
 │   │   │   └── logger.js             # Formatted system logging
 │   │   ├── middleware/
 │   │   │   ├── errorHandler.js       # Centralized 404 & Mongoose error handling
 │   │   │   └── upload.js             # Multer upload limits and storage engine
+│   │   ├── queue/
+│   │   │   └── embeddingQueue.js     # BullMQ embedding-generation queue
+│   │   ├── workers/
+│   │   │   ├── analyticsWorker.js    # DailyAnalytics UTC rollup scheduler
+│   │   │   └── embeddingWorker.js    # BullMQ worker generating & upserting embeddings
 │   │   ├── services/                 # Dedicated Business Logic & Query Layer
-│   │   │   ├── userService.js        # User directory, tier metrics & customer queries
-│   │   │   ├── orderService.js       # Orders queries, aggregations & stats
-│   │   │   ├── productService.js     # Catalog queries, stock & collections sync
+│   │   │   ├── analyticsService.js   # DailyAnalytics rollups, trends, funnel & regional stats
+│   │   │   ├── customerService.js    # Customer directory, tier metrics & pagination
+│   │   │   ├── userService.js        # Staff user accounts service
+│   │   │   ├── orderService.js       # Orders queries, pagination, aggregations & stats
+│   │   │   ├── productService.js     # Catalog queries, stock, collections & embedding sync
 │   │   │   ├── collectionService.js  # Collections hierarchy & population
 │   │   │   ├── imageService.js       # Cloudinary pipeline & unlink cleanup
-│   │   │   └── settingsService.js    # Store settings, analytics & payment sanitization
+│   │   │   └── settingsService.js    # Store settings & payment secret masking
 │   │   ├── controllers/              # Thin Controllers (HTTP parsing & envelopes only)
-│   │   │   ├── userController.js
+│   │   │   ├── analyticsController.js
+│   │   │   ├── customerController.js
 │   │   │   ├── orderController.js
 │   │   │   ├── productController.js
 │   │   │   ├── collectionController.js
 │   │   │   ├── imageController.js
 │   │   │   └── settingsController.js
 │   │   ├── models/                   # Mongoose Data Schemas
-│   │   │   ├── userModel.js
+│   │   │   ├── customerModel.js
+│   │   │   ├── userModels.js         # Staff accounts (collection: staff_users)
 │   │   │   ├── orderModel.js
 │   │   │   ├── productModel.js
 │   │   │   ├── collectionModel.js
 │   │   │   ├── imageModel.js
+│   │   │   ├── dailyAnalyticsModel.js
+│   │   │   ├── embeddingsModel.js
 │   │   │   └── storeSettingsModel.js
 │   │   ├── routes/                   # Modular Express Routers
-│   │   ├── config/                   # Database & Cloudinary Environment Configurations
+│   │   ├── config/                   # DB, Cloudinary, Google AI, Redis & Env configs
 │   │   ├── app.js                    # Express app configuration & middleware pipeline
-│   │   └── server.js                 # HTTP listener & database connection
-│   └── tests/                        # Production Unit Test Suites (node:test)
-│       ├── services/                 # Order service & query tests
-│       └── utils/                    # Sanitizer & security tests
+│   │   └── server.js                 # HTTP listener, DB connection & analytics worker
+│   └── tests/                        # Unit Test Suites (node:test)
 └── frontend/
     ├── src/
     │   ├── api/                      # Axios HTTP API client modules
     │   │   ├── axios.js              # Configured instance with /api base URL
+    │   │   ├── analytics.js
     │   │   ├── orders.js
     │   │   ├── products.js
     │   │   ├── collections.js
+    │   │   ├── users.js              # Customer endpoints client
     │   │   ├── image.js
     │   │   └── settings.js
     │   ├── hooks/                    # Extracted State & Side-Effect Layer
-    │   │   ├── useOrders.js          # Encapsulated orders fetching, filters & updates
-    │   │   ├── useDashboard.js       # Encapsulated analytics telemetry & recent orders
-    │   │   ├── useProducts.js        # Product catalog filtering & pagination
+    │   │   ├── useOrders.js          # Paginated orders fetching, filters & status updates
+    │   │   ├── useCustomers.js       # Customer directory, debounced search & pagination
+    │   │   ├── useDashboard.js       # Analytics overview & recent orders
+    │   │   ├── useProducts.js        # Product catalog filtering & state
     │   │   ├── useImageLoader.js     # Reactive image load status tracker
     │   │   └── index.js              # Centralized hook exports
     │   ├── components/               # Modular UI Component Library
@@ -96,21 +112,25 @@ nexusops-admin/
     │   │   ├── GalleryDialog.jsx     # Asset selector modal
     │   │   └── NexaOpsLogo.jsx       # Brand mark & responsive logo artwork
     │   ├── constants/                # Navigation, statuses, and fallback configs
-    │   ├── pages/                    # Pure, Declarative UI Views
-    │   │   ├── Dashboard.jsx         # Executive overview & composed sales charts
-    │   │   ├── Orders.jsx            # Order management queue & detail drawer
-    │   │   ├── Inventory.jsx         # Product inventory & stock levels
+    │   ├── pages/                    # Application Routes (/login and /admin/*)
+    │   │   ├── Login.jsx             # Admin authentication screen
+    │   │   ├── Dashboard.jsx         # Minimal overview stat cards & recent orders
+    │   │   ├── Orders.jsx            # Paginated order management queue & detail drawer
+    │   │   ├── CreateOrder.jsx       # Order creation form
+    │   │   ├── EditOrder.jsx         # Order editing view (/admin/orders/:id/edit)
+    │   │   ├── Inventory.jsx         # Products catalog & stock levels (nav label: Products)
     │   │   ├── AddProduct.jsx        # Product creator & editor form
     │   │   ├── Collection.jsx        # Collections lookbook directory
     │   │   ├── AddCollection.jsx     # Collection creator & editor form
     │   │   ├── MediaGallery.jsx      # Cloudinary digital asset manager
-    │   │   ├── UploadImages.jsx      # Bulk asset uploader
-    │   │   ├── Analytics.jsx         # Performance metrics & telemetry
+    │   │   ├── UploadImages.jsx      # Standalone asset uploader
+    │   │   ├── Analytics.jsx         # Performance metrics, charts, funnel & regional demand
     │   │   ├── Customers.jsx         # Client directory & VIP tiers
-    │   │   └── Settings.jsx          # Store profile, payments & logistics
-    │   ├── utils/                    # Formatters (currency, numbers, dates, slugs)
-    │   │   └── __tests__/            # Formatting & SEO Slug Unit Tests
-    │   ├── App.jsx                   # React Router v7 routes configuration
+    │   │   ├── AddCustomer.jsx       # Customer creator & editor form
+    │   │   ├── Settings.jsx          # 5-tab store profile, payments & logistics
+    │   │   └── About.jsx             # Platform overview
+    │   ├── utils/                    # Formatters, customerForm helpers + __tests__/
+    │   ├── App.jsx                   # React Router v7 routes (/login, /admin/*)
     │   ├── main.jsx                  # Application entry point
     │   └── index.css                 # Tailwind CSS v4 & custom design tokens
     ├── tailwind.config.js             # NexaOps design token definitions
@@ -134,9 +154,11 @@ The visual design is grounded in an editorial luxury aesthetic:
 
 ### Prerequisites
 
-* [Node.js](https://nodejs.org/) (v18.0.0 or higher recommended)
+* [Node.js](https://nodejs.org/) (v20.0.0+ recommended)
 * [MongoDB](https://www.mongodb.com/) (Local instance or MongoDB Atlas URI)
 * [Cloudinary Account](https://cloudinary.com/) (For media asset storage)
+* [Redis](https://redis.io/) (Optional — required for BullMQ embedding worker)
+* Google AI API Key (Optional — for `gemini-embedding-2` vector generation)
 
 ---
 
@@ -158,10 +180,12 @@ Create a `.env` file in the `backend/` directory:
 ```env
 PORT=5000
 NODE_ENV=development
-MONGO_URI=mongodb://localhost:27017/nexusops
+MONGO_URI=mongodb://localhost:27017/ecommerce
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
+GOOGLE_AI_API_KEY=your_google_ai_key
+REDIS_URL=redis://127.0.0.1:6379
 ```
 
 #### 3. Frontend Setup

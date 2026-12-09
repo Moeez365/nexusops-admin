@@ -12,20 +12,17 @@ This skill defines the official testing framework, test directory structures, mo
 ## 1. Test Architecture & Directory Conventions
 
 ### Frontend Test Structure
-- **Framework**: [Vitest](https://vitest.dev/) with `@testing-library/react`, `@testing-library/jest-dom`, and `jsdom`.
-- **Location**: Co-located in `__tests__/` directories adjacent to the source, or named `*.test.jsx`:
-  - Components: `frontend/src/components/**/__tests__/[ComponentName].test.jsx`
-  - Pages: `frontend/src/pages/__tests__/[PageName].test.jsx`
-  - Hooks: `frontend/src/hooks/__tests__/[HookName].test.js`
+- **Framework**: Node.js native test runner (`node --test`) using `node:assert/strict` (see `frontend/package.json`).
+- **Location**: Co-located in `__tests__/` directories adjacent to the source:
   - Utilities: `frontend/src/utils/__tests__/[UtilName].test.js`
-- **Config**: Configured in `frontend/vite.config.js` with `test: { environment: 'jsdom', globals: true, setupFiles: './src/test/setup.js' }`.
 
 ### Backend Test Structure
-- **Framework**: Vitest (or Node.js native test runner) with `supertest` for HTTP integration tests.
+- **Framework**: Node.js native test runner (`node --test`) using `node:assert/strict` and `t.mock` (see `backend/package.json`).
 - **Location**:
-  - Controller & API integration tests: `backend/tests/controllers/[controller].test.js`
+  - Model tests: `backend/tests/models/[model].test.js`
   - Route tests: `backend/tests/routes/[route].test.js`
-  - Utility/Service tests: `backend/tests/utils/[util].test.js`
+  - Service/Worker tests: `backend/tests/services/[service].test.js`, `backend/tests/workers/[worker].test.js`
+  - Utility tests: `backend/tests/utils/[util].test.js`
 
 ---
 
@@ -33,17 +30,11 @@ This skill defines the official testing framework, test directory structures, mo
 
 ### Running Frontend Tests
 ```bash
-# Run all frontend tests once
-cd frontend && npx vitest run
-
-# Run frontend tests in watch mode
-cd frontend && npx vitest
-
-# Run a specific component test
-cd frontend && npx vitest run src/components/common/__tests__/StatusBadge.test.jsx
-
-# Run tests with coverage report
-cd frontend && npx vitest run --coverage
+cd frontend && npm test
+```
+```bash
+# Run all backend tests
+cd backend && npm test
 ```
 
 ### Running Backend Tests

@@ -18,11 +18,12 @@ Core visual traits across the app:
 - **Scannable efficiency**: Sticky action headers, KPI summary rows, filter toolbars with live tab counts, and asymmetric 12-column create/edit layouts.
 
 **Canonical reference implementations in `src/pages/`**:
-- Overview & charts: `Dashboard.jsx`, `Analytics.jsx`
+- Overview & charts: `Dashboard.jsx` (minimal stat overview), `Analytics.jsx` (period charts & telemetry)
 - Filterable lists & tables: `Inventory.jsx`, `Collection.jsx`, `Orders.jsx`, `Customers.jsx`
-- Create / Edit forms: `AddProduct.jsx`, `AddCollection.jsx`, `CreateOrder.jsx`
+- Create / Edit forms: `AddProduct.jsx`, `AddCollection.jsx`, `CreateOrder.jsx`, `EditOrder.jsx`, `AddCustomer.jsx`
 - Media asset workflows: `MediaGallery.jsx`, `UploadImages.jsx`
-- Multi-tab configuration: `Settings.jsx`
+- Multi-tab configuration: `Settings.jsx` (5 tabs)
+- Auth: `Login.jsx`
 
 ---
 
@@ -97,21 +98,25 @@ Sidebar navigation is owned exclusively by [`App.jsx`](src/App.jsx) using `NAV_I
 
 ### Registered Routes (`src/App.jsx` & `src/constants/navigation.js`)
 
+Root `/` redirects to `/admin`.
+
 | Route | Component | Sidebar Label & Icon |
 | :--- | :--- | :--- |
-| `/` | `Dashboard` | `Dashboard` (`dashboard`) |
-| `/inventory` | `Inventory` | `Inventory` (`inventory_2`) |
-| `/inventory/add-product` | `AddProduct` | — (child of Inventory) |
-| `/collections` | `Collection` | `Collections` (`collections_bookmark`) |
-| `/collections/add-collection` | `AddCollection` | — (child of Collections) |
-| `/media-gallery` | `MediaGallery` | `Media Gallery` (`photo_library`) |
-| `/orders` | `Orders` | `Orders` (`shopping_cart`) |
-| `/orders/create-order` | `CreateOrder` | — (child of Orders) |
-| `/customers` | `Customers` | `Customers` (`group`) |
-| `/customers/add-customer` | `AddCustomer` | — (child of Customers) |
-| `/analytics` | `Analytics` | `Analytics` (`insights`) |
-| `/settings` | `Settings` | `Settings` (`settings`) |
-| `/about` | `About` | — (standalone route) |
+| `/login` | `Login` | — (standalone auth route) |
+| `/admin` | `Dashboard` | `Dashboard` (`dashboard`) |
+| `/admin/inventory` | `Inventory` | `Products` (`inventory_2`) |
+| `/admin/inventory/add-product` | `AddProduct` | — (child of Products) |
+| `/admin/collections` | `Collection` | `Collections` (`collections_bookmark`) |
+| `/admin/collections/add-collection` | `AddCollection` | — (child of Collections) |
+| `/admin/media-gallery` | `MediaGallery` | `Media Gallery` (`photo_library`) |
+| `/admin/orders` | `Orders` | `Orders` (`shopping_cart`) |
+| `/admin/orders/create-order` | `CreateOrder` | — (child of Orders) |
+| `/admin/orders/:id/edit` | `EditOrder` | — (child of Orders) |
+| `/admin/customers` | `Customers` | `Customers` (`group`) |
+| `/admin/customers/add-customer` | `AddCustomer` | — (child of Customers) |
+| `/admin/analytics` | `Analytics` | `Analytics` (`insights`) |
+| `/admin/settings` | `Settings` | `Settings` (`settings`) |
+| `/admin/about` | `About` | — (standalone route) |
 
 Desktop sidebar supports collapse (`w-20` vs `w-72`, saved under `nexaops_desktop_nav_collapsed`), triggered by [`PageHeader`](src/components/PageHeader.jsx) dispatching `"open-mobile-navigation"` (`< 768px`) or `"toggle-desktop-navigation"` (`>= 768px`).
 
@@ -136,7 +141,7 @@ Every top-level and form page follows this shell:
 </>
 ```
 
-*Note:* `Dashboard.jsx` uses its own sticky search/notification `<header>` tailored to `h-20` with the same `border-b border-outline-variant/60 bg-surface/90 backdrop-blur-xl` contract; all other pages use `<PageHeader />`.
+*Note:* All main admin pages (including `Dashboard.jsx`) use `<PageHeader />`; `Login.jsx` renders outside `AppLayout` without the sidebar or `<PageHeader />`.
 
 ---
 

@@ -1,16 +1,21 @@
-# React + Vite
+# NexaOps Admin — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite 8 + Tailwind CSS v4 admin console for **NexaOps Admin** (`nexusops-admin`).
 
-Currently, two official plugins are available:
+## Tech Stack
+- **UI**: React 19, React Router DOM 7, Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Charts & Interactions**: `@tanstack/react-charts`, `@dnd-kit/react`, Google Material Symbols Outlined
+- **API**: Axios (`/api` proxy to `http://localhost:5000` in `vite.config.js`)
+- **Tooling**: Oxlint (`npm run lint`), native `node --test` (`npm test`), Vite (`npm run build`)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Commands
 
-## React Compiler
+```bash
+npm install
+npm run dev      # http://localhost:5173 (redirects / -> /admin)
+npm run lint     # Oxlint (0 warnings/errors expected)
+npm test         # node --test src/**/__tests__/*.test.js
+npm run build    # Production bundle in dist/
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+See [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) for tokens, component patterns, and routes, and [AGENTS.md](./AGENTS.md) for frontend architecture conventions.
