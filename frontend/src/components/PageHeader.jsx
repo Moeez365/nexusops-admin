@@ -24,7 +24,7 @@ function PageHeader({
     } else if (buttonTo) {
       navigate(buttonTo);
     } else {
-      navigate("/inventory/add-product");
+      navigate("/admin/inventory/add-product");
     }
   };
 
@@ -34,7 +34,7 @@ function PageHeader({
     } else if (secondaryButtonTo) {
       navigate(secondaryButtonTo);
     } else {
-      navigate("/inventory/add-product");
+      navigate("/admin/inventory/add-product");
     }
   };
 

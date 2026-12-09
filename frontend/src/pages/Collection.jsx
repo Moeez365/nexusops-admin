@@ -113,12 +113,12 @@ function Collection() {
 
   const handleEditCollection = (id) => {
     if (!id) return;
-    navigate(`/collections/add-collection?id=${encodeURIComponent(id)}`);
+    navigate(`/admin/collections/add-collection?id=${encodeURIComponent(id)}`);
   };
 
   const handleViewProducts = (id) => {
     if (!id) return;
-    navigate(`/inventory?collection=${encodeURIComponent(id)}`);
+    navigate(`/admin/inventory?collection=${encodeURIComponent(id)}`);
   };
 
   const handleConfirmDelete = async () => {
@@ -155,7 +155,7 @@ function Collection() {
       <PageHeader
         title="Collections"
         buttonLabel="Add Collection"
-        buttonTo="/collections/add-collection"
+        buttonTo="/admin/collections/add-collection"
       />
 
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-8">
@@ -231,7 +231,7 @@ function Collection() {
               {collections.length === 0 && (
                 <button
                   type="button"
-                  onClick={() => navigate("/collections/add-collection")}
+                  onClick={() => navigate("/admin/collections/add-collection")}
                   className="mt-4 flex cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-title-md text-sm text-on-primary shadow-[0_6px_16px_rgba(109,59,215,0.16)] transition-all hover:bg-primary/90"
                 >
                   <span className="material-symbols-outlined text-[18px]">

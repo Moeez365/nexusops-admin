@@ -317,7 +317,7 @@ function EditOrder() {
       if (res?.data) {
         setSuccessMessage("Order updated successfully.");
         setTimeout(() => {
-          navigate("/orders");
+          navigate("/admin/orders");
         }, 1500);
       }
     } catch (err) {
@@ -367,7 +367,7 @@ function EditOrder() {
         <p className="mt-4 text-lg font-semibold text-on-surface">Order not found</p>
         <p className="mt-2 text-sm text-on-surface-variant">The order you're looking for doesn't exist.</p>
         <Link
-          to="/orders"
+          to="/admin/orders"
           className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-title-md text-sm text-on-primary transition-all hover:bg-primary/90 active:scale-95"
         >
           <span className="material-symbols-outlined">arrow_back</span>
@@ -393,7 +393,7 @@ function EditOrder() {
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <Link
-                  to="/orders"
+                  to="/admin/orders"
                   className="font-label-mono text-[10px] uppercase tracking-widest text-primary transition-colors hover:underline"
                 >
                   Atelier Operations

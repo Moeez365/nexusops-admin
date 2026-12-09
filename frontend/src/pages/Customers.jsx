@@ -73,7 +73,7 @@ function Customers() {
 
   const handleEditCustomer = (id) => {
     if (!id) return;
-    navigate(`/customers/add-customer?id=${encodeURIComponent(id)}`);
+    navigate(`/admin/customers/add-customer?id=${encodeURIComponent(id)}`);
   };
 
   return (
@@ -82,7 +82,7 @@ function Customers() {
         title="Customers"
         buttonLabel="Add Customer"
         buttonIcon="person_add"
-        buttonTo="/customers/add-customer"
+        buttonTo="/admin/customers/add-customer"
       />
 
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-10">
@@ -258,7 +258,7 @@ function Customers() {
                         ) : (
                           <button
                             type="button"
-                            onClick={() => navigate("/customers/add-customer")}
+                            onClick={() => navigate("/admin/customers/add-customer")}
                             className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-5 py-2 font-title-md text-xs text-on-primary shadow-sm transition-colors hover:bg-primary/90 active:scale-95"
                           >
                             <span className="material-symbols-outlined text-[16px]">

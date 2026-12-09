@@ -104,7 +104,7 @@ function AddCollection() {
     setSavedCollection(null);
     setNotification(null);
     setSearchQuery("");
-    navigate("/collections/add-collection");
+    navigate("/admin/collections/add-collection");
   };
 
   // Handle Collection Name change and auto-slug generation
@@ -246,7 +246,7 @@ function AddCollection() {
           : "Collection created successfully!",
       });
       if (!collectionId && savedId) {
-        navigate(`/collections/add-collection?id=${encodeURIComponent(savedId)}`);
+        navigate(`/admin/collections/add-collection?id=${encodeURIComponent(savedId)}`);
       }
     } catch (err) {
       setNotification({
@@ -384,7 +384,7 @@ function AddCollection() {
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <Link
-                  to="/collections"
+                  to="/admin/collections"
                   className="font-label-mono text-[10px] uppercase tracking-widest text-primary transition-colors hover:underline"
                 >
                   Atelier Curations
@@ -404,7 +404,7 @@ function AddCollection() {
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => navigate("/collections")}
+                onClick={() => navigate("/admin/collections")}
                 className="cursor-pointer rounded-full border border-outline-variant/60 bg-surface-container-high/60 px-5 py-2 font-label-mono text-xs uppercase tracking-wider text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface active:scale-95"
               >
                 Cancel

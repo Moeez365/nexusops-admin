@@ -275,7 +275,7 @@ function CreateOrder() {
           `Order ${res.data.orderNumber || "created"} saved successfully! Redirecting to orders...`,
         );
         setTimeout(() => {
-          navigate("/orders");
+          navigate("/admin/orders");
         }, 1200);
       }
     } catch (err) {
@@ -318,7 +318,7 @@ function CreateOrder() {
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <Link
-                  to="/orders"
+                  to="/admin/orders"
                   className="font-label-mono text-[10px] uppercase tracking-widest text-primary transition-colors hover:underline"
                 >
                   Atelier Operations

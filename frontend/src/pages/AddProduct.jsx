@@ -142,7 +142,7 @@ function AddProduct() {
     setSavedProduct(null);
     setNotification(null);
     setTagInput("");
-    navigate("/inventory/add-product");
+    navigate("/admin/inventory/add-product");
   };
 
   const toggleCollectionSelection = (collectionId) => {
@@ -261,7 +261,7 @@ function AddProduct() {
           : "Product created successfully!",
       });
       if (!productId && savedId) {
-        navigate(`/inventory/add-product?id=${encodeURI(savedId)}`);
+        navigate(`/admin/inventory/add-product?id=${encodeURI(savedId)}`);
       }
     } catch (error) {
       console.error(
@@ -388,7 +388,7 @@ function AddProduct() {
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <Link
-                  to="/inventory"
+                  to="/admin/inventory"
                   className="font-label-mono text-[10px] uppercase tracking-widest text-primary transition-colors hover:underline"
                 >
                   Products
@@ -406,7 +406,7 @@ function AddProduct() {
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => navigate("/inventory")}
+                onClick={() => navigate("/admin/inventory")}
                 className="cursor-pointer rounded-full border border-outline-variant/60 bg-surface-container-high/60 px-5 py-2 font-label-mono text-xs uppercase tracking-wider text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface active:scale-95"
               >
                 Cancel
@@ -740,7 +740,7 @@ function AddProduct() {
                     </h2>
                   </div>
                   <Link
-                    to="/collections/add-collection"
+                    to="/admin/collections/add-collection"
                     className="inline-flex h-8 items-center gap-1.5 rounded-full border border-primary/25 bg-primary/5 px-3 font-label-mono text-[11px] uppercase tracking-wider text-primary transition-colors hover:bg-primary/10"
                   >
                     <span className="material-symbols-outlined !text-[15px]">
@@ -797,7 +797,7 @@ function AddProduct() {
                     <p className="rounded-xl border border-dashed border-outline-variant/50 bg-surface-container-low px-4 py-3 text-xs text-on-surface-variant">
                       No collections created yet.{" "}
                       <Link
-                        to="/collections/add-collection"
+                        to="/admin/collections/add-collection"
                         className="font-semibold text-primary underline"
                       >
                         Create your first collection

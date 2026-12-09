@@ -114,10 +114,10 @@ function Dashboard() {
         title="Dashboard"
         buttonLabel="Create Order"
         buttonIcon="add"
-        buttonTo="/orders/create-order"
+        buttonTo="/admin/orders/create-order"
         secondaryButtonLabel="Add Product"
         secondaryButtonIcon="add_shopping_cart"
-        secondaryButtonTo="/inventory/add-product"
+        secondaryButtonTo="/admin/inventory/add-product"
       />
 
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-12">
@@ -184,7 +184,7 @@ function Dashboard() {
                 </p>
               </div>
               <Link
-                to="/orders"
+                to="/admin/orders"
                 className="font-label-mono text-[10px] uppercase tracking-wider text-primary hover:underline"
               >
                 View all
@@ -224,7 +224,7 @@ function Dashboard() {
                           Orders will appear here once placed.
                         </p>
                         <Link
-                          to="/orders/create-order"
+                          to="/admin/orders/create-order"
                           className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-label-mono text-xs uppercase font-semibold text-on-primary shadow-sm hover:bg-primary/90"
                         >
                           <span className="material-symbols-outlined text-[14px]">
@@ -241,7 +241,7 @@ function Dashboard() {
                         className="hover:bg-primary/5 transition-colors"
                       >
                         <td className="px-4 py-3.5 font-label-mono text-xs font-semibold text-primary">
-                          <Link to="/orders" className="hover:underline">
+                          <Link to="/admin/orders" className="hover:underline">
                             {o.id}
                           </Link>
                         </td>
@@ -271,10 +271,10 @@ function Dashboard() {
           {/* ── Quick-links row ── */}
           <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
-              { label: "Products", icon: "inventory_2", to: "/inventory" },
-              { label: "Orders", icon: "shopping_cart", to: "/orders" },
-              { label: "Customers", icon: "group", to: "/customers" },
-              { label: "Analytics", icon: "insights", to: "/analytics" },
+              { label: "Products", icon: "inventory_2", to: "/admin/inventory" },
+              { label: "Orders", icon: "shopping_cart", to: "/admin/orders" },
+              { label: "Customers", icon: "group", to: "/admin/customers" },
+              { label: "Analytics", icon: "insights", to: "/admin/analytics" },
             ].map(({ label, icon, to }) => (
               <Link
                 key={label}

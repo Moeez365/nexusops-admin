@@ -4,14 +4,14 @@
  */
 
 export const NAV_ITEMS = [
-  { label: "Dashboard", to: "/", icon: "dashboard" },
-  { label: "Products", to: "/inventory", icon: "inventory_2" },
-  { label: "Collections", to: "/collections", icon: "collections_bookmark" },
-  { label: "Media Gallery", to: "/media-gallery", icon: "photo_library" },
-  { label: "Orders", to: "/orders", icon: "shopping_cart" },
-  { label: "Customers", to: "/customers", icon: "group" },
-  { label: "Analytics", to: "/analytics", icon: "insights" },
-  { label: "Settings", to: "/settings", icon: "settings" },
+  { label: "Dashboard", to: "/admin", icon: "dashboard" },
+  { label: "Products", to: "/admin/inventory", icon: "inventory_2" },
+  { label: "Collections", to: "/admin/collections", icon: "collections_bookmark" },
+  { label: "Media Gallery", to: "/admin/media-gallery", icon: "photo_library" },
+  { label: "Orders", to: "/admin/orders", icon: "shopping_cart" },
+  { label: "Customers", to: "/admin/customers", icon: "group" },
+  { label: "Analytics", to: "/admin/analytics", icon: "insights" },
+  { label: "Settings", to: "/admin/settings", icon: "settings" },
 ];
 
 export const DESKTOP_NAV_STORAGE_KEY = "nexaops_desktop_nav_collapsed";

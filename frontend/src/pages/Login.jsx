@@ -1,163 +1,118 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import NexaOpsLogo from "../components/NexaOpsLogo";
 
-const cardClass = "rounded-2xl border border-outline-variant/60 bg-surface-container/70 p-6 shadow-[0_16px_45px_rgba(50,35,75,0.08)] backdrop-blur-xl";
+const inputClass = "h-13 w-full rounded-xl border border-outline-variant/70 bg-surface-container-low/70 pl-12 pr-4 text-base text-on-surface placeholder:text-outline transition-colors hover:border-outline focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-4 focus:ring-primary/10";
+const focusClass = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background";
 
-const inputClass = "w-full rounded-xl border border-outline-variant/40 bg-surface-container-low px-4 py-2.5 text-body-base text-on-surface placeholder:text-on-surface-variant/50 transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
+function Icon({ children, className = "" }) {
+  return <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>{children}</span>;
+}
 
 function Login() {
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
+  const [notice, setNotice] = useState("");
 
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    setFormData((currentData) => ({
-      ...currentData,
-      [name]: value,
-    }));
+  const handleChange = ({ target: { name, value } }) => {
+    setFormData((current) => ({ ...current, [name]: value }));
+    setNotice("");
   };
 
-  const isFormValid = Boolean(formData.email.trim() && formData.password.trim());
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    // Keep credentials on the page until a real authentication service is connected.
+    setNotice("Sign-in is not available yet. Please contact your workspace administrator for access.");
+  };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="flex flex-col items-center mb-8">
-          <NexaOpsLogo size="lg" showText={true} />
-          <p className="font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant mt-3">
-            NexaOps Console
+    <main className="relative isolate flex min-h-svh flex-col overflow-hidden bg-background text-on-surface">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-48 -z-10 h-[36rem] w-[36rem] rounded-full bg-primary-container/60 blur-3xl" />
+      <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-6 py-7 sm:px-10 lg:py-10">
+        <NexaOpsLogo size="lg" />
+        <span className="hidden items-center gap-2 rounded-full border border-outline-variant/50 bg-surface-container-lowest/70 px-3 py-2 font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant sm:inline-flex">
+          <Icon className="text-[14px] text-primary">lock</Icon> Admin workspace
+        </span>
+      </header>
+
+      <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-16 px-5 pb-10 pt-6 sm:px-10 lg:grid-cols-2 lg:gap-20 lg:py-12">
+        <section aria-labelledby="workspace-heading" className="hidden lg:block">
+          <p className="mb-6 flex items-center gap-3 font-label-mono text-[11px] uppercase tracking-[0.2em] text-primary">
+            <span className="h-px w-8 bg-primary/50" /> NexaOps Console
           </p>
-        </div>
-
-        <section className={cardClass}>
-          <div className="mb-6">
-            <h1 className="font-headline-md text-2xl tracking-tight text-on-surface">
-              Welcome back
-            </h1>
-            <p className="text-sm text-on-surface-variant mt-1">
-              Sign in to access your admin dashboard
-            </p>
-          </div>
-
-          <form className="space-y-5">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="email"
-                className="font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant"
-              >
-                Email Address
-              </label>
-              <input
-                id="email"
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="admin@example.com"
-                required
-                className={inputClass}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="password"
-                  className="font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant"
-                >
-                  Password
-                </label>
-                <Link
-                  to="/forgot-password"
-                  className="text-xs text-primary hover:underline font-medium"
-                >
-                  Forgot password?
-                </Link>
+          <h2 id="workspace-heading" className="max-w-md text-display-lg font-semibold">
+            Your commerce.<br /><span className="text-primary">Beautifully managed.</span>
+          </h2>
+          <p className="mt-6 max-w-sm text-base leading-7 text-on-surface-variant">
+            A clear view of your business. One considered workspace for everything that keeps it moving.
+          </p>
+          <div className="mt-10 max-w-sm space-y-5 border-t border-outline-variant/50 pt-8">
+            {[
+              { icon: "inventory_2", title: "Every detail, in order", description: "Products, collections, and inventory." },
+              { icon: "shopping_bag", title: "Keep business moving", description: "Orders and customers, connected." },
+              { icon: "insights", title: "Clarity at a glance", description: "The insights behind your next move." },
+            ].map(({ icon, title, description }) => (
+              <div key={icon} className="flex items-center gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/10 bg-primary-container/50 text-primary"><Icon className="text-[21px]">{icon}</Icon></span>
+                <div><p className="text-sm font-medium">{title}</p><p className="mt-1 text-xs leading-5 text-on-surface-variant">{description}</p></div>
               </div>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="Enter your password"
-                  required
-                  className={`${inputClass} pr-10`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface transition-colors"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  <span className="material-symbols-outlined text-[20px]">
-                    {showPassword ? "visibility_off" : "visibility"}
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 p-4 rounded-xl border border-outline-variant/40 bg-surface-container-low">
-              <input
-                type="checkbox"
-                id="remember"
-                className="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer"
-              />
-              <label
-                htmlFor="remember"
-                className="text-sm text-on-surface cursor-pointer select-none"
-              >
-                Remember me for 30 days
-              </label>
-            </div>
-
-            <button
-              type="submit"
-              disabled={!isFormValid || isLoading}
-              className="w-full flex cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 font-title-md text-sm text-on-primary shadow-[0_6px_16px_rgba(109,59,215,0.18)] transition-all hover:-translate-y-0.5 hover:bg-primary/90 active:translate-y-0 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-            >
-              {isLoading ? (
-                <>
-                  <span className="material-symbols-outlined text-[20px] animate-spin">
-                    progress_activity
-                  </span>
-                  <span>Signing in...</span>
-                </>
-              ) : (
-                <>
-                  <span className="material-symbols-outlined text-[20px]">
-                    login
-                  </span>
-                  <span>Sign In</span>
-                </>
-              )}
-            </button>
-          </form>
-
-          <div className="mt-6 pt-6 border-t border-outline-variant/30">
-            <p className="text-center text-sm text-on-surface-variant">
-              Don't have an account?{" "}
-              <Link
-                to="/register"
-                className="text-primary font-medium hover:underline"
-              >
-                Contact administrator
-              </Link>
-            </p>
+            ))}
           </div>
         </section>
 
-        <p className="text-center text-xs text-on-surface-variant/60 mt-6">
-          Secured by enterprise-grade authentication
-        </p>
+        <div className="mx-auto w-full max-w-md lg:ml-auto lg:mr-0">
+          <section aria-labelledby="login-heading" className="relative rounded-2xl border border-outline-variant/60 bg-surface-container-lowest/85 p-6 shadow-[0_16px_45px_rgba(50,35,75,0.08)] backdrop-blur-xl sm:p-9">
+            <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/10 bg-primary-container/60 text-primary"><Icon className="text-2xl">login</Icon></div>
+            <p className="mb-3 font-label-mono text-[10px] uppercase tracking-[0.2em] text-primary">Your workspace awaits</p>
+            <h1 id="login-heading" className="text-headline-lg font-semibold">Welcome back.</h1>
+            <p className="mb-8 mt-3 text-sm leading-6 text-on-surface-variant">Sign in with your administrator account to pick up where you left off.</p>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-2.5">
+                <label htmlFor="email" className="block text-sm font-medium">Email address</label>
+                <div className="relative">
+                  <Icon className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-outline">mail</Icon>
+                  <input id="email" type="email" name="email" autoComplete="username" autoCapitalize="none" spellCheck={false} value={formData.email} onChange={handleChange} placeholder="you@company.com" required className={inputClass} />
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="password" className="text-sm font-medium">Password</label>
+                  <button type="button" onClick={() => setNotice("To reset your password, contact the administrator who manages your NexaOps workspace.")} className={`cursor-pointer rounded text-xs font-medium text-primary underline-offset-4 hover:underline ${focusClass}`}>Forgot password?</button>
+                </div>
+                <div className="relative">
+                  <Icon className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-outline">lock</Icon>
+                  <input id="password" type={showPassword ? "text" : "password"} name="password" autoComplete="current-password" value={formData.password} onChange={handleChange} onKeyDown={(event) => setCapsLock(event.getModifierState("CapsLock"))} onKeyUp={(event) => setCapsLock(event.getModifierState("CapsLock"))} onBlur={() => setCapsLock(false)} aria-describedby={capsLock ? "caps-lock-hint" : undefined} placeholder="Enter your password" required className={`${inputClass} pr-14`} />
+                  <button type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className={`absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-primary/5 hover:text-primary ${focusClass}`}><Icon className="text-[20px]">{showPassword ? "visibility_off" : "visibility"}</Icon></button>
+                </div>
+                {capsLock && <p id="caps-lock-hint" role="status" className="text-xs text-on-surface-variant">Caps Lock is on.</p>}
+              </div>
+
+              <div>
+                <div role="status" aria-live="polite" aria-atomic="true">
+                  {notice && <p className="mb-4 rounded-xl border border-primary/15 bg-primary-container/40 p-3 text-sm leading-6 text-on-primary-container">{notice}</p>}
+                </div>
+
+                <button type="submit" className={`group flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-on-primary shadow-[0_6px_16px_rgba(109,59,215,0.18)] transition-colors hover:bg-on-primary-fixed-variant active:bg-on-primary-container ${focusClass}`}>
+                  Sign in to workspace <Icon className="text-[18px] motion-safe:transition-transform motion-safe:group-hover:translate-x-1">arrow_forward</Icon>
+                </button>
+              </div>
+            </form>
+
+            <div className="mt-8 border-t border-outline-variant/40 pt-6 text-center">
+              <p className="text-xs text-on-surface-variant">Need access to this workspace?</p>
+              <button type="button" onClick={() => setNotice("Workspace access is managed by your organization. Ask your NexaOps administrator to set up your account.")} className={`mt-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded text-sm font-medium text-primary underline-offset-4 hover:underline ${focusClass}`}>Contact your administrator <Icon className="text-[16px]">arrow_outward</Icon></button>
+            </div>
+          </section>
+          <p className="mt-6 flex items-center justify-center gap-2 text-xs text-on-surface-variant"><Icon className="text-[15px] text-primary">business_center</Icon> A workspace for your team. Built for your business.</p>
+        </div>
       </div>
-    </div>
+
+      <footer className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-outline-variant/30 px-6 py-5 font-label-mono text-[10px] uppercase tracking-widest text-outline sm:px-10">
+        <span>NexaOps Admin</span><span>Thoughtful tools. Better commerce.</span>
+      </footer>
+    </main>
   );
 }
 

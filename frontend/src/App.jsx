@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  Link,
+  NavLink,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+} from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import About from "./pages/About";
 import AddProduct from "./pages/AddProduct";
@@ -22,7 +30,7 @@ import {
   LEGACY_NAV_STORAGE_KEY,
 } from "./constants/navigation";
 
-function App() {
+function AppLayout() {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(() => {
     try {
@@ -70,7 +78,7 @@ function App() {
         <NavLink
           key={item.label}
           to={item.to}
-          end={item.to === "/"}
+          end={item.to === "/admin"}
           title={item.label}
           onClick={onNavigate}
           className={({ isActive }) =>
@@ -95,7 +103,7 @@ function App() {
       <NavLink
         key={item.label}
         to={item.to}
-        end={item.to === "/"}
+        end={item.to === "/admin"}
         onClick={onNavigate}
         style={
           animationIndex === undefined
@@ -123,175 +131,185 @@ function App() {
   };
 
   return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-background text-on-surface">
-        <div className="flex min-h-screen flex-col md:flex-row">
-          {isMobileNavOpen && (
-            <div className="fixed inset-0 z-[60] md:hidden">
+    <div className="min-h-screen bg-background text-on-surface">
+      <div className="flex min-h-screen flex-col md:flex-row">
+        {isMobileNavOpen && (
+          <div className="fixed inset-0 z-[60] md:hidden">
+            <button
+              className="mobile-nav-backdrop absolute inset-0 bg-inverse-surface/35 backdrop-blur-sm"
+              type="button"
+              aria-label="Close navigation"
+              onClick={() => setIsMobileNavOpen(false)}
+            />
+            <aside className="mobile-nav-panel absolute left-0 top-0 flex h-full w-80 max-w-[86vw] flex-col border-r border-outline-variant/40 bg-surface-container-lowest/95 px-4 py-5 shadow-[0_24px_70px_rgba(50,35,75,0.22)] backdrop-blur-2xl">
+              <div className="mobile-nav-brand mb-6 flex items-center justify-between">
+                <Link
+                  to="/admin"
+                  onClick={() => setIsMobileNavOpen(false)}
+                  className="inline-flex items-center"
+                >
+                  <NexaOpsLogo size="md" />
+                </Link>
+                <button
+                  className="rounded-full p-2 text-on-surface-variant transition-all hover:bg-primary/5 hover:text-primary active:scale-95"
+                  type="button"
+                  aria-label="Close navigation"
+                  onClick={() => setIsMobileNavOpen(false)}
+                >
+                  <span className="material-symbols-outlined">close</span>
+                </button>
+              </div>
+
+              <nav className="flex-1 space-y-1 overflow-y-auto">
+                {NAV_ITEMS.map((item, index) =>
+                  renderNavLink(item, index, false, () =>
+                    setIsMobileNavOpen(false),
+                  ),
+                )}
+              </nav>
+
+              <div className="mt-4 flex items-center justify-between border-t border-outline-variant/40 pt-4">
+                <span className="font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant opacity-60">
+                  NexaOps Admin v1.0.4
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-label-mono text-[9px] uppercase tracking-widest text-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                  Secured
+                </span>
+              </div>
+            </aside>
+          </div>
+        )}
+        <div
+          className={`hidden shrink-0 transition-[width] duration-300 ease-in-out md:block ${
+            isDesktopCollapsed ? "w-20" : "w-72"
+          }`}
+        />
+        <aside
+          className={`fixed left-0 top-0 z-50 hidden h-screen flex-col border-r border-outline-variant/40 bg-surface-container-lowest/90 py-6 backdrop-blur-2xl transition-[width,padding] duration-300 ease-in-out md:flex ${
+            isDesktopCollapsed ? "w-20 px-2.5 items-center" : "w-72 px-4"
+          }`}
+        >
+          {isDesktopCollapsed ? (
+            <div className="mb-6 flex flex-col items-center gap-3">
+              <Link
+                to="/admin"
+                title="NexaOps Admin"
+                className="flex justify-center"
+              >
+                <NexaOpsLogo size="sm" showText={false} />
+              </Link>
               <button
-                className="mobile-nav-backdrop absolute inset-0 bg-inverse-surface/35 backdrop-blur-sm"
                 type="button"
-                aria-label="Close navigation"
-                onClick={() => setIsMobileNavOpen(false)}
-              />
-              <aside className="mobile-nav-panel absolute left-0 top-0 flex h-full w-80 max-w-[86vw] flex-col border-r border-outline-variant/40 bg-surface-container-lowest/95 px-4 py-5 shadow-[0_24px_70px_rgba(50,35,75,0.22)] backdrop-blur-2xl">
-                <div className="mobile-nav-brand mb-6 flex items-center justify-between">
-                  <Link
-                    to="/"
-                    onClick={() => setIsMobileNavOpen(false)}
-                    className="inline-flex items-center"
-                  >
-                    <NexaOpsLogo size="md" />
-                  </Link>
-                  <button
-                    className="rounded-full p-2 text-on-surface-variant transition-all hover:bg-primary/5 hover:text-primary active:scale-95"
-                    type="button"
-                    aria-label="Close navigation"
-                    onClick={() => setIsMobileNavOpen(false)}
-                  >
-                    <span className="material-symbols-outlined">close</span>
-                  </button>
-                </div>
-
-                <nav className="flex-1 space-y-1 overflow-y-auto">
-                  {NAV_ITEMS.map((item, index) =>
-                    renderNavLink(
-                      item,
-                      index,
-                      false,
-                      () => setIsMobileNavOpen(false),
-                    ),
-                  )}
-                </nav>
-
-                <div className="mt-4 flex items-center justify-between border-t border-outline-variant/40 pt-4">
-                  <span className="font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant opacity-60">
-                    NexaOps Admin v1.0.4
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 font-label-mono text-[9px] uppercase tracking-widest text-primary">
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                    Secured
-                  </span>
-                </div>
-              </aside>
+                onClick={toggleDesktopNav}
+                aria-label="Expand sidebar"
+                title="Expand sidebar"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-outline-variant/40 text-on-surface-variant transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95"
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  menu
+                </span>
+              </button>
             </div>
-          )}
-          <div
-            className={`hidden shrink-0 transition-[width] duration-300 ease-in-out md:block ${
-              isDesktopCollapsed ? "w-20" : "w-72"
-            }`}
-          />
-          <aside
-            className={`fixed left-0 top-0 z-50 hidden h-screen flex-col border-r border-outline-variant/40 bg-surface-container-lowest/90 py-6 backdrop-blur-2xl transition-[width,padding] duration-300 ease-in-out md:flex ${
-              isDesktopCollapsed ? "w-20 px-2.5 items-center" : "w-72 px-4"
-            }`}
-          >
-            {isDesktopCollapsed ? (
-              <div className="mb-6 flex flex-col items-center gap-3">
-                <Link to="/" title="NexaOps Admin" className="flex justify-center">
-                  <NexaOpsLogo size="sm" showText={false} />
+          ) : (
+            <div className="mb-6 flex flex-col">
+              <div className="flex items-center justify-between px-1">
+                <Link to="/admin" className="inline-flex items-center">
+                  <NexaOpsLogo size="lg" />
                 </Link>
                 <button
                   type="button"
                   onClick={toggleDesktopNav}
-                  aria-label="Expand sidebar"
-                  title="Expand sidebar"
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-outline-variant/40 text-on-surface-variant transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95"
+                  aria-label="Collapse sidebar"
+                  title="Collapse sidebar (icons only)"
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-outline-variant/40 text-on-surface-variant transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95"
                 >
                   <span className="material-symbols-outlined text-[18px]">
-                    menu
+                    menu_open
                   </span>
                 </button>
               </div>
-            ) : (
-              <div className="mb-6 flex flex-col">
-                <div className="flex items-center justify-between px-1">
-                  <Link to="/" className="inline-flex items-center">
-                    <NexaOpsLogo size="lg" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={toggleDesktopNav}
-                    aria-label="Collapse sidebar"
-                    title="Collapse sidebar (icons only)"
-                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-outline-variant/40 text-on-surface-variant transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">
-                      menu_open
-                    </span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <nav
-              className={`flex-1 space-y-1.5 ${
-                isDesktopCollapsed
-                  ? "flex w-full flex-col items-center overflow-visible"
-                  : "w-full overflow-y-auto no-scrollbar"
-              }`}
-            >
-              {NAV_ITEMS.map((item) =>
-                renderNavLink(item, undefined, isDesktopCollapsed),
-              )}
-            </nav>
-
-            <div
-              className={`border-t border-outline-variant/40 pt-4 ${
-                isDesktopCollapsed
-                  ? "flex w-full items-center justify-center"
-                  : "flex w-full items-center justify-between"
-              }`}
-            >
-              {isDesktopCollapsed ? (
-                <span
-                  className="inline-flex h-3 w-3 items-center justify-center rounded-full bg-primary/20"
-                  title="NexaOps Admin v1.0.4 · Secured"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                </span>
-              ) : (
-                <>
-                  <span className="font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant opacity-60">
-                    NexaOps Admin v1.0.4
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 font-label-mono text-[9px] uppercase tracking-widest text-primary">
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                    Secured
-                  </span>
-                </>
-              )}
             </div>
-          </aside>
-           <div className="min-w-0 flex-1">
-             <Routes>
-               <Route path="/login" element={<Login />} />
-               <Route index element={<Dashboard />} />
-               <Route path="/analytics" element={<Analytics />} />
-               <Route path="/customers">
-                 <Route index element={<Customers />} />
-                 <Route path="add-customer" element={<AddCustomer />} />
-               </Route>
-               <Route path="/about" element={<About />} />
-               <Route path="/orders">
-                 <Route index element={<Orders />} />
-                 <Route path="create-order" element={<CreateOrder />} />
-                 <Route path=":id/edit" element={<EditOrder />} />
-               </Route>
-               <Route path="/settings" element={<Settings />} />
-               <Route path="/inventory">
-                 <Route index element={<Inventory />} />
-                 <Route path="add-product" element={<AddProduct />} />
-               </Route>
-               <Route path="/media-gallery" element={<MediaGallery />} />
-               <Route path="/collections">
-                 <Route index element={<Collection />} />
-                 <Route path="add-collection" element={<AddCollection />} />
-               </Route>
-             </Routes>
-           </div>
+          )}
+
+          <nav
+            className={`flex-1 space-y-1.5 ${
+              isDesktopCollapsed
+                ? "flex w-full flex-col items-center overflow-visible"
+                : "w-full overflow-y-auto no-scrollbar"
+            }`}
+          >
+            {NAV_ITEMS.map((item) =>
+              renderNavLink(item, undefined, isDesktopCollapsed),
+            )}
+          </nav>
+
+          <div
+            className={`border-t border-outline-variant/40 pt-4 ${
+              isDesktopCollapsed
+                ? "flex w-full items-center justify-center"
+                : "flex w-full items-center justify-between"
+            }`}
+          >
+            {isDesktopCollapsed ? (
+              <span
+                className="inline-flex h-3 w-3 items-center justify-center rounded-full bg-primary/20"
+                title="NexaOps Admin v1.0.4 · Secured"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+              </span>
+            ) : (
+              <>
+                <span className="font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant opacity-60">
+                  NexaOps Admin v1.0.4
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-label-mono text-[9px] uppercase tracking-widest text-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                  Secured
+                </span>
+              </>
+            )}
+          </div>
+        </aside>
+        <div className="min-w-0 flex-1">
+          <Outlet />
         </div>
       </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/admin" replace />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/admin" element={<AppLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="analytics" element={<Analytics />} />
+          <Route path="customers">
+            <Route index element={<Customers />} />
+            <Route path="add-customer" element={<AddCustomer />} />
+          </Route>
+          <Route path="about" element={<About />} />
+          <Route path="orders">
+            <Route index element={<Orders />} />
+            <Route path="create-order" element={<CreateOrder />} />
+            <Route path=":id/edit" element={<EditOrder />} />
+          </Route>
+          <Route path="settings" element={<Settings />} />
+          <Route path="inventory">
+            <Route index element={<Inventory />} />
+            <Route path="add-product" element={<AddProduct />} />
+          </Route>
+          <Route path="media-gallery" element={<MediaGallery />} />
+          <Route path="collections">
+            <Route index element={<Collection />} />
+            <Route path="add-collection" element={<AddCollection />} />
+          </Route>
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }

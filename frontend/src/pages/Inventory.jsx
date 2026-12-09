@@ -220,7 +220,7 @@ function Inventory() {
   const filteredProducts = products;
 
   const handleProductClick = (id) => {
-    navigate(`/inventory/add-product?id=${encodeURIComponent(id)}`);
+    navigate(`/admin/inventory/add-product?id=${encodeURIComponent(id)}`);
   };
 
   const handleToggleFeatured = async (product) => {

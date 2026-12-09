@@ -155,7 +155,7 @@ function AddCustomer() {
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
-    navigate("/customers/add-customer");
+    navigate("/admin/customers/add-customer");
   };
 
   const handleFileChange = async (file) => {
@@ -283,7 +283,7 @@ function AddCustomer() {
       });
 
       if (!isEditMode && savedId) {
-        navigate(`/customers/add-customer?id=${encodeURIComponent(savedId)}`, {
+        navigate(`/admin/customers/add-customer?id=${encodeURIComponent(savedId)}`, {
           replace: true,
         });
       }
@@ -327,7 +327,7 @@ function AddCustomer() {
             <div>
               <div className="mb-1.5 flex items-center gap-2">
                 <Link
-                  to="/customers"
+                  to="/admin/customers"
                   className="font-label-mono text-[10px] uppercase tracking-widest text-primary transition-colors hover:underline"
                 >
                   Client Directory
@@ -345,7 +345,7 @@ function AddCustomer() {
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => navigate("/customers")}
+                onClick={() => navigate("/admin/customers")}
                 className="cursor-pointer rounded-full border border-outline-variant/60 bg-surface-container-high/60 px-5 py-2 font-label-mono text-xs uppercase tracking-wider text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface active:scale-95"
               >
                 Cancel
@@ -390,7 +390,7 @@ function AddCustomer() {
                 <span className="font-medium">{notification.message}</span>
                 {notification.type === "success" && (
                   <Link
-                    to="/customers"
+                    to="/admin/customers"
                     className="ml-1 font-label-mono text-[11px] uppercase tracking-wider underline hover:opacity-80"
                   >
                     View Customers →
