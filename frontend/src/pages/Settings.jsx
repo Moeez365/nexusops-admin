@@ -575,7 +575,7 @@ function Settings() {
       />
 
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-12">
-        <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 md:px-8 md:py-8">
+        <div className="mx-auto max-width space-y-8 px-4 py-6 md:px-8 md:py-8">
 
           {/* Section: Header title & sync status */}
           <section className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">

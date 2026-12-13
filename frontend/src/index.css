@@ -243,3 +243,7 @@ select {
     border-radius: 9999px;
   }
 }
+
+@utility max-width {
+  max-width: 1380px;
+}

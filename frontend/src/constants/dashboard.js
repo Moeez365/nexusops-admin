@@ -17,7 +17,7 @@ export const OVERVIEW_CARDS = [
     value: "6",
     note: "Items need restocking",
     icon: "inventory_2",
-    to: "/admin/inventory",
+    to: "/admin/products",
   },
   {
     label: "Collections",
@@ -33,7 +33,7 @@ export const QUICK_LINKS = [
     label: "Add New Product",
     desc: "Create a product listing",
     icon: "add_box",
-    to: "/admin/inventory/add-product",
+    to: "/admin/products/add-product",
   },
   {
     label: "New Collection",

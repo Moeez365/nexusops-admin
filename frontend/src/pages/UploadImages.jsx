@@ -102,7 +102,7 @@ function UploadImages() {
   }, []);
   
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-1 flex-col px-4 pb-32 pt-8 text-on-surface md:px-8 md:pt-8">
+    <main className="mx-auto flex min-h-screen w-full max-width flex-1 flex-col px-4 pb-32 pt-8 text-on-surface md:px-8 md:pt-8">
       <div className="mb-8 flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-on-surface-variant opacity-60">
         <span>Admin</span>
         <span className="material-symbols-outlined text-xs">chevron_right</span>

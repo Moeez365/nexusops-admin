@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { deleteCollection, getCollections } from "../api/collections";
 import ListFilterToolbar, {
   ToolbarSelect,
 } from "../components/ListFilterToolbar";
-import { ConfirmModal, StatusBadge } from "../components/common";
-import { useImageLoader } from "../hooks";
+import { ConfirmModal, ShimmerImage, StatusBadge } from "../components/common";
 
 function Collection() {
   const navigate = useNavigate();
@@ -23,11 +23,11 @@ function Collection() {
     has_products: 0,
     empty: 0,
   });
-  const { markImageLoaded, isImageLoaded } = useImageLoader();
-  const [failedCoverImages, setFailedCoverImages] = useState(() => new Set());
   const [collectionToDelete, setCollectionToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
 
   // Debounce search query input by 300ms
   useEffect(() => {
@@ -67,6 +67,26 @@ function Collection() {
       ignore = true;
     };
   }, [debouncedSearchQuery, statusTab, sortBy]);
+
+  useEffect(() => {
+    if (!openMenuId) return undefined;
+
+    const handleCloseMenu = () => setOpenMenuId(null);
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setOpenMenuId(null);
+    };
+
+    window.addEventListener("click", handleCloseMenu);
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", handleCloseMenu, true);
+    window.addEventListener("resize", handleCloseMenu);
+    return () => {
+      window.removeEventListener("click", handleCloseMenu);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", handleCloseMenu, true);
+      window.removeEventListener("resize", handleCloseMenu);
+    };
+  }, [openMenuId]);
 
   const collectionTabs = useMemo(
     () => [
@@ -118,7 +138,7 @@ function Collection() {
 
   const handleViewProducts = (id) => {
     if (!id) return;
-    navigate(`/admin/inventory?collection=${encodeURIComponent(id)}`);
+    navigate(`/admin/products?collection=${encodeURIComponent(id)}`);
   };
 
   const handleConfirmDelete = async () => {
@@ -159,7 +179,7 @@ function Collection() {
       />
 
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-8">
-        <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 md:px-8 md:py-8">
+        <div className="mx-auto max-width space-y-8 px-4 py-6 md:px-8 md:py-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <span className="font-label-mono text-label-mono uppercase tracking-[0.25em] text-primary">
@@ -219,16 +239,16 @@ function Collection() {
                 collections_bookmark
               </span>
               <h3 className="mt-3 font-title-md text-title-md text-on-surface">
-                {collections.length === 0
+                {!hasActiveFilters
                   ? "No collections created yet"
                   : "No matching collections"}
               </h3>
               <p className="mt-1 text-body-base text-on-surface-variant">
-                {collections.length === 0
+                {!hasActiveFilters
                   ? "Create your first curated collection to organize your catalog."
                   : "Try adjusting your search query or status filter."}
               </p>
-              {collections.length === 0 && (
+              {!hasActiveFilters && (
                 <button
                   type="button"
                   onClick={() => navigate("/admin/collections/add-collection")}
@@ -240,127 +260,176 @@ function Collection() {
                   Create Collection
                 </button>
               )}
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="mt-4 cursor-pointer rounded-xl bg-primary px-4 py-2.5 text-sm text-on-primary hover:bg-primary/90"
+                >
+                  Clear all filters
+                </button>
+              )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {filteredCollections.map((collection) => {
-                const collectionId = collection._id ?? collection.name;
-                const coverImageUrl = collection.image?.url;
-                const hasCoverImage =
-                  Boolean(coverImageUrl) &&
-                  !failedCoverImages.has(collectionId);
-                const itemCount =
-                  collection.itemCount ?? collection.products?.length ?? 0;
-
-                return (
-                  <article
-                    key={collectionId}
-                    onClick={() => handleEditCollection(collection._id)}
-                    className="group relative h-72 cursor-pointer overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container shadow-[0_16px_45px_rgba(50,35,75,0.12)]"
-                  >
-                    {hasCoverImage ? (
-                      <div className="absolute inset-0 overflow-hidden bg-surface-container-high">
-                        <img
-                          src={coverImageUrl}
-                          alt={`${collection.name} collection`}
-                          onLoad={() => markImageLoaded(collectionId)}
-                          onError={() =>
-                            setFailedCoverImages((previousImages) => {
-                              const nextImages = new Set(previousImages);
-                              nextImages.add(collectionId);
-                              return nextImages;
-                            })
-                          }
-                          className={`h-full w-full object-cover ${
-                            isImageLoaded(collectionId)
-                              ? "opacity-100 transition-transform duration-700 group-hover:scale-110 motion-reduce:transition-none"
-                              : "media-image-loading opacity-0"
-                          }`}
-                        />
-                      </div>
-                    ) : (
-                      <div
-                        role="img"
-                        aria-label={`${collection.name} collection has no cover image`}
-                        className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary-container via-surface-container-high to-secondary-container"
-                      >
-                        <span className="material-symbols-outlined text-[88px] text-primary/35 transition-transform duration-700 group-hover:scale-110">
-                          collections_bookmark
-                        </span>
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
-
-                    <div className="absolute left-4 top-4 flex items-center gap-2">
-                      <StatusBadge
-                        status={collection.isActive === false ? "draft" : "active"}
-                        label={collection.isActive === false ? "Scheduled" : "Online"}
-                        size="sm"
-                      />
-                    </div>
-
-                    <button
-                      type="button"
-                      aria-label={`Delete ${collection.name}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setDeleteError("");
-                        setCollectionToDelete(collection);
-                      }}
-                      className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/25 text-white/80 backdrop-blur-md transition-colors hover:bg-error hover:text-on-error"
-                    >
-                      <span className="material-symbols-outlined text-[19px]">
-                        delete
-                      </span>
-                    </button>
-
-                    <div className="absolute inset-x-0 bottom-0 p-5">
-                      <span className="mb-2 inline-flex rounded-full border border-white/15 bg-primary-container/90 px-3 py-1 font-label-mono text-[10px] uppercase tracking-widest text-on-primary-container backdrop-blur-md">
-                        {itemCount} {itemCount === 1 ? "item" : "items"}
-                      </span>
-
-                      <div className="flex items-end justify-between gap-4">
-                        <div className="min-w-0">
-                          <h3 className="truncate font-headline-lg text-2xl text-white">
-                            {collection.name}
-                          </h3>
-                          {collection.description && (
-                            <p className="mt-0.5 truncate text-xs text-white/75">
-                              {collection.description}
-                            </p>
-                          )}
-                        </div>
-
-                        <div
-                          className="flex shrink-0 gap-2"
-                          onClick={(event) => event.stopPropagation()}
+            <div className="overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container-lowest">
+              <div className="overflow-x-auto" role="region" aria-label="Collections table" tabIndex={0}>
+                <table className="w-full min-w-[800px] text-left text-sm">
+                  <caption className="sr-only">
+                    Collections with descriptions, product counts, status, and actions
+                  </caption>
+                  <thead className="border-b border-outline-variant/60 bg-surface-container-low font-label-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
+                    <tr>
+                      <th scope="col" className="px-5 py-4">Collection name</th>
+                      <th scope="col" className="px-4 py-4">Description</th>
+                      <th scope="col" className="px-4 py-4 text-right">Products</th>
+                      <th scope="col" className="px-4 py-4">Status</th>
+                      <th scope="col" className="px-4 py-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-outline-variant/40">
+                    {filteredCollections.map((collection) => {
+                      const isMenuOpen = openMenuId === collection._id;
+                      const itemCount = collection.itemCount ?? collection.products?.length ?? 0;
+                      return (
+                        <tr
+                          key={collection._id ?? collection.name}
+                          onClick={(event) => {
+                            if (event.target.closest("button, a")) return;
+                            handleEditCollection(collection._id);
+                          }}
+                          className="cursor-pointer transition-colors hover:bg-primary/5"
                         >
-                          <button
-                            type="button"
-                            aria-label={`Edit ${collection.name}`}
-                            onClick={() => handleEditCollection(collection._id)}
-                            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition-all hover:bg-white/25 active:scale-95"
-                          >
-                            <span className="material-symbols-outlined text-[19px]">
-                              edit
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`View products in ${collection.name}`}
-                            onClick={() => handleViewProducts(collection._id)}
-                            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary shadow-lg transition-all hover:bg-primary/90 active:scale-95"
-                          >
-                            <span className="material-symbols-outlined text-[19px]">
-                              inventory_2
-                            </span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+                          <th scope="row" className="px-5 py-3 font-normal">
+                            <div className="flex items-center gap-3">
+                              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-outline-variant/40 bg-surface-container-low">
+                                <ShimmerImage
+                                  key={collection.image?.url || "no-image"}
+                                  src={collection.image?.url}
+                                  alt={`${collection.name} collection`}
+                                  fallbackIcon="collections_bookmark"
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <button
+                                  type="button"
+                                  title={collection.name}
+                                  onClick={() => handleEditCollection(collection._id)}
+                                  className="line-clamp-2 max-w-64 cursor-pointer text-left text-sm font-medium text-primary hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-primary"
+                                >
+                                  {collection.name}
+                                </button>
+                                {collection.slug && (
+                                  <p className="mt-1 max-w-64 truncate text-xs text-outline" title={collection.slug}>
+                                    {collection.slug}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </th>
+                          <td className="px-4 py-3 text-on-surface-variant">
+                            <p className="line-clamp-2 max-w-80" title={collection.description}>
+                              {collection.description || "?"}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums">
+                            <button
+                              type="button"
+                              onClick={() => handleViewProducts(collection._id)}
+                              aria-label={`View ${itemCount} products in ${collection.name}`}
+                              className="cursor-pointer font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+                            >
+                              {itemCount}
+                            </button>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            <StatusBadge
+                              status={collection.isActive === false ? "draft" : "active"}
+                              label={collection.isActive === false ? "Scheduled" : "Online"}
+                              size="sm"
+                              pulse={false}
+                            />
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex justify-end" onClick={(event) => event.stopPropagation()}>
+                              <button
+                                type="button"
+                                aria-label={`Actions for ${collection.name}`}
+                                aria-haspopup="menu"
+                                aria-expanded={isMenuOpen}
+                                onClick={(event) => {
+                                  const rect = event.currentTarget.getBoundingClientRect();
+                                  setMenuPosition({
+                                    top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 180)),
+                                    left: Math.max(8, Math.min(rect.right - 192, window.innerWidth - 200)),
+                                  });
+                                  setOpenMenuId((current) =>
+                                    current === collection._id ? null : collection._id,
+                                  );
+                                }}
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-primary/10 hover:text-primary"
+                              >
+                                <span className="material-symbols-outlined" aria-hidden="true">more_vert</span>
+                              </button>
+                              {isMenuOpen && createPortal(
+                                <div
+                                  role="menu"
+                                  aria-label={`${collection.name} options`}
+                                  style={menuPosition}
+                                  className="fixed z-300 w-48 overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-1.5 shadow-[0_16px_45px_rgba(50,35,75,0.18)] backdrop-blur-xl"
+                                >
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      handleEditCollection(collection._id);
+                                    }}
+                                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-on-surface transition-colors hover:bg-primary/10 hover:text-primary"
+                                  >
+                                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                                    Edit collection
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      handleViewProducts(collection._id);
+                                    }}
+                                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-on-surface transition-colors hover:bg-primary/10 hover:text-primary"
+                                  >
+                                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+                                    View products
+                                  </button>
+                                  <div className="my-1 border-t border-outline-variant/40" />
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      setDeleteError("");
+                                      setCollectionToDelete(collection);
+                                    }}
+                                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-error transition-colors hover:bg-error-container/60"
+                                  >
+                                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                                    Delete collection
+                                  </button>
+                                </div>,
+                                document.body,
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="border-t border-outline-variant/40 px-5 py-3 text-xs text-on-surface-variant" aria-live="polite">
+                Showing {filteredCollections.length} of {tabCounts.all} collections
+              </div>
             </div>
           )}
         </div>

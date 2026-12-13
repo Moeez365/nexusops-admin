@@ -117,11 +117,11 @@ function Dashboard() {
         buttonTo="/admin/orders/create-order"
         secondaryButtonLabel="Add Product"
         secondaryButtonIcon="add_shopping_cart"
-        secondaryButtonTo="/admin/inventory/add-product"
+        secondaryButtonTo="/admin/products/add-product"
       />
 
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-12">
-        <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 md:px-8 md:py-8">
+        <div className="mx-auto max-width space-y-8 px-4 py-6 md:px-8 md:py-8">
 
           {/* ── Page heading + range selector ── */}
           <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -271,7 +271,7 @@ function Dashboard() {
           {/* ── Quick-links row ── */}
           <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
-              { label: "Products", icon: "inventory_2", to: "/admin/inventory" },
+              { label: "Products", icon: "inventory_2", to: "/admin/products" },
               { label: "Orders", icon: "shopping_cart", to: "/admin/orders" },
               { label: "Customers", icon: "group", to: "/admin/customers" },
               { label: "Analytics", icon: "insights", to: "/admin/analytics" },

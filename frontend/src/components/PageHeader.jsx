@@ -24,7 +24,7 @@ function PageHeader({
     } else if (buttonTo) {
       navigate(buttonTo);
     } else {
-      navigate("/admin/inventory/add-product");
+      navigate("/admin/products/add-product");
     }
   };
 
@@ -34,7 +34,7 @@ function PageHeader({
     } else if (secondaryButtonTo) {
       navigate(secondaryButtonTo);
     } else {
-      navigate("/admin/inventory/add-product");
+      navigate("/admin/products/add-product");
     }
   };
 
@@ -48,7 +48,7 @@ function PageHeader({
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-outline-variant/60 bg-surface/90 shadow-[0_4px_18px_rgba(50,35,75,0.06)] backdrop-blur-xl">
-      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-3 px-4 md:px-8">
+      <div className="mx-auto flex h-20 w-full max-width items-center justify-between gap-3 px-4 md:px-8">
         <div className="flex min-w-0 items-center gap-3.5">
           <button
             className="cursor-pointer rounded-full p-2 text-on-surface-variant transition-colors hover:bg-primary/5 hover:text-primary active:scale-95"

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import PageHeader from "../components/PageHeader";
 import {
   createProduct,
@@ -18,7 +19,7 @@ import {
 } from "../components/common";
 import { formatCurrency } from "../utils";
 
-function Inventory() {
+function Product() {
   const [products, setProducts] = useState([]);
   const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,6 +37,7 @@ function Inventory() {
     draft: 0,
   });
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
   const [productToDelete, setProductToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -125,9 +127,13 @@ function Inventory() {
 
     window.addEventListener("click", handleCloseMenu);
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", handleCloseMenu, true);
+    window.addEventListener("resize", handleCloseMenu);
     return () => {
       window.removeEventListener("click", handleCloseMenu);
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", handleCloseMenu, true);
+      window.removeEventListener("resize", handleCloseMenu);
     };
   }, [openMenuId]);
 
@@ -220,7 +226,7 @@ function Inventory() {
   const filteredProducts = products;
 
   const handleProductClick = (id) => {
-    navigate(`/admin/inventory/add-product?id=${encodeURIComponent(id)}`);
+    navigate(`/admin/products/add-product?id=${encodeURIComponent(id)}`);
   };
 
   const handleToggleFeatured = async (product) => {
@@ -329,7 +335,7 @@ function Inventory() {
     <>
       <PageHeader title="Products" buttonLabel="Add New" />
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-6">
-        <div className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-8">
+        <div className="mx-auto max-width px-4 py-6 md:px-8 md:py-8">
           <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <span className="font-label-mono text-label-mono uppercase tracking-[0.25em] text-primary">
@@ -417,208 +423,222 @@ function Inventory() {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredProducts &&
-              filteredProducts.map((product) => {
-                const isMenuOpen = openMenuId === product._id;
-                const assignedCols =
-                  productCollectionsMap.get(product._id) || [];
+            <div className="overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container-lowest">
+              <div
+                className="overflow-x-auto"
+                role="region"
+                aria-label="Product inventory table"
+                tabIndex={0}
+              >
+                <table className="w-full min-w-[1000px] text-left text-sm">
+                  <caption className="sr-only">
+                    Product catalog with pricing, categories, tags, stock, and actions
+                  </caption>
+                  <thead className="border-b border-outline-variant/60 bg-surface-container-low font-label-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
+                    <tr>
+                      <th scope="col" className="px-5 py-4">Product name</th>
+                      <th scope="col" className="px-4 py-4 text-right">Price</th>
+                      <th scope="col" className="px-4 py-4">Category / Collections</th>
+                      <th scope="col" className="px-4 py-4">Tags</th>
+                      <th scope="col" className="px-4 py-4 text-right">Stock</th>
+                      <th scope="col" className="px-4 py-4">Status</th>
+                      <th scope="col" className="px-4 py-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-outline-variant/40">
+                    {filteredProducts.map((product) => {
+                      const isMenuOpen = openMenuId === product._id;
+                      const assignedCols = productCollectionsMap.get(product._id) || [];
+                      const tags = Array.isArray(product.tags) ? product.tags : [];
+                      const status = product.isActive === false
+                        ? "draft"
+                        : Number(product.stock) <= 0
+                          ? "out_of_stock"
+                          : Number(product.stock) <= 10
+                            ? "low_stock"
+                            : "active";
 
-                return (
-                  <div
-                    onClick={() => handleProductClick(product._id)}
-                    key={product._id}
-                    className={`group relative cursor-pointer rounded-2xl border border-outline-variant/60 bg-surface-container/70 shadow-[0_16px_45px_rgba(50,35,75,0.10)] backdrop-blur-xl ${
-                      isMenuOpen ? "z-30" : ""
-                    }`}
-                  >
-                    <div className="relative h-64 overflow-hidden rounded-t-2xl bg-surface-container-high">
-                      <ShimmerImage
-                        src={product.images?.[0]?.url}
-                        alt={product.name}
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                      />
-                      {product.isFeatured && (
-                        <div className="absolute left-4 top-4">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-primary-container/90 px-3 py-1 font-label-mono text-[10px] uppercase tracking-widest text-on-primary-container backdrop-blur-md">
-                            <span
-                              className="material-symbols-outlined text-[13px] text-primary"
-                              style={{ fontVariationSettings: "'FILL' 1" }}
-                            >
-                              star
-                            </span>
-                            Featured
-                          </span>
-                        </div>
-                      )}
-                      {product.badge && (
-                        <div className="absolute right-4 top-4">
-                          <span
-                            className={`rounded-full px-4 py-1 text-[10px] font-label-mono uppercase tracking-widest backdrop-blur-md ${product.badgeClass}`}
-                          >
-                            {product.badge}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-4 p-5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="mb-1 text-[10px] font-label-mono uppercase tracking-widest text-on-surface-variant">
-                            {product.category}
-                            {assignedCols.length > 0
-                              ? ` · ${assignedCols.map((c) => c.name).join(", ")}`
-                              : ""}
-                          </p>
-                          <h3 className="truncate font-title-md text-title-md transition-colors group-hover:text-primary">
-                            {product.name}
-                          </h3>
-                        </div>
-
-                        <div
-                          className="relative shrink-0"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            aria-label={`Actions for ${product.name}`}
-                            aria-expanded={isMenuOpen}
-                            onClick={() =>
-                              setOpenMenuId((current) =>
-                                current === product._id ? null : product._id,
-                              )
-                            }
-                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-primary/10 hover:text-primary"
-                          >
-                            <span className="material-symbols-outlined">
-                              more_vert
-                            </span>
-                          </button>
-
-                          {isMenuOpen && (
-                            <div
-                              role="menu"
-                              aria-label={`${product.name} options`}
-                              className="absolute right-0 top-full z-300 mt-1.5 w-48 overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-1.5 shadow-[0_16px_45px_rgba(50,35,75,0.18)] backdrop-blur-xl"
-                            >
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  handleProductClick(product._id);
-                                }}
-                                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-on-surface transition-colors hover:bg-primary/10 hover:text-primary"
-                              >
-                                <span className="material-symbols-outlined text-[18px]">
-                                  edit
-                                </span>
-                                Edit product
-                              </button>
-
-                              <button
-                                type="button"
-                                role="menuitem"
-                                disabled={busyProductId === product._id}
-                                onClick={() => handleToggleFeatured(product)}
-                                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-on-surface transition-colors hover:bg-primary/10 hover:text-primary disabled:opacity-50"
-                              >
-                                <span
-                                  className="material-symbols-outlined text-[18px]"
-                                  style={
-                                    product.isFeatured
-                                      ? { fontVariationSettings: "'FILL' 1" }
-                                      : undefined
-                                  }
+                      return (
+                        <tr key={product._id} onClick={() => handleProductClick(product._id)} className="transition-colors hover:bg-primary/5 cursor-pointer">
+                          <th scope="row" className="px-5 py-3 font-normal">
+                            <div className="flex items-center gap-3">
+                              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-outline-variant/40 bg-surface-container-low">
+                                <ShimmerImage
+                                  key={product.images?.[0]?.url || "no-image"}
+                                  src={product.images?.[0]?.url}
+                                  alt={product.name}
+                                  className="h-full w-full object-contain"
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <button
+                                  type="button"
+                                  onClick={() => handleProductClick(product._id)}
+                                  title={product.name}
+                                  className="line-clamp-2 max-w-72 cursor-pointer text-left text-sm font-medium text-primary hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-primary"
                                 >
-                                  star
-                                </span>
-                                {product.isFeatured
-                                  ? "Remove featured"
-                                  : "Mark as featured"}
-                              </button>
-
-                              <button
-                                type="button"
-                                role="menuitem"
-                                disabled={busyProductId === product._id}
-                                onClick={() => handleDuplicateProduct(product)}
-                                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-on-surface transition-colors hover:bg-primary/10 hover:text-primary disabled:opacity-50"
-                              >
-                                <span className="material-symbols-outlined text-[18px]">
-                                  content_copy
-                                </span>
-                                Duplicate
-                              </button>
-
-                              <div className="my-1 border-t border-outline-variant/40" />
-
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  setDeleteError("");
-                                  setProductToDelete(product);
-                                }}
-                                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-error transition-colors hover:bg-error-container/60"
-                              >
-                                <span className="material-symbols-outlined text-[18px]">
-                                  delete
-                                </span>
-                                Delete product
-                              </button>
+                                  {product.name}
+                                </button>
+                                <div className="mt-1 flex flex-wrap items-center gap-2">
+                                  {product.isFeatured && (
+                                    <span className="inline-flex items-center gap-1 text-[10px] text-primary">
+                                      <span aria-hidden="true" className="material-symbols-outlined text-[13px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                                      Featured
+                                    </span>
+                                  )}
+                                  {product.badge && (
+                                    <span className={`rounded px-1.5 py-0.5 text-[10px] ${product.badgeClass || "bg-primary-container text-on-primary-container"}`}>
+                                      {product.badge}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
                             </div>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-label-mono text-label-mono font-semibold text-primary">
+                          </th>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums">
                             {formatCurrency(product.price)}
-                          </p>
-                          <p className="text-[10px] font-label-mono uppercase tracking-widest text-on-surface-variant/60">
-                            {product.stock} units
-                          </p>
-                        </div>
-                        <StatusBadge
-                          status={
-                            Number(product.stock) <= 0
-                              ? "out_of_stock"
-                              : Number(product.stock) <= 10
-                                ? "low_stock"
-                                : product.isActive === false
-                                  ? "draft"
-                                  : "active"
-                          }
-                          size="sm"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+                          </td>
+                          <td className="px-4 py-3 text-on-surface-variant">
+                            <p className="max-w-44 truncate" title={product.category}>{product.category || "Uncategorized"}</p>
+                            {assignedCols.length > 0 && (
+                              <p className="mt-1 max-w-44 truncate text-xs text-outline" title={assignedCols.map((col) => col.name).join(", ")}>
+                                {assignedCols.map((col) => col.name).join(", ")}
+                              </p>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex max-w-52 flex-wrap gap-1">
+                              {tags.length > 0 ? tags.map((tag, index) => (
+                                <span key={`${tag}-${index}`} className="max-w-36 truncate rounded bg-surface-container-high px-2 py-0.5 text-[10px] uppercase text-on-surface-variant" title={tag}>
+                                  {tag}
+                                </span>
+                              )) : <span className="text-outline">?</span>}
+                            </div>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
+                            {product.stock} <span className="text-xs text-outline">units</span>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            <StatusBadge status={status} label={status.replaceAll("_", " ")} size="sm" pulse={false} />
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex justify-end">
+                              <div
+                                className="relative shrink-0"
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                <button
+                                  type="button"
+                                  aria-label={`Actions for ${product.name}`}
+                                  aria-expanded={isMenuOpen}
+                                  onClick={(event) => {
+                                    const rect = event.currentTarget.getBoundingClientRect();
+                                    setMenuPosition({
+                                      top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 240)),
+                                      left: Math.max(8, Math.min(rect.right - 192, window.innerWidth - 200)),
+                                    });
+                                    setOpenMenuId((current) =>
+                                      current === product._id ? null : product._id,
+                                    );
+                                  }}
+                                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-primary/10 hover:text-primary"
+                                >
+                                  <span className="material-symbols-outlined">
+                                    more_vert
+                                  </span>
+                                </button>
+
+                                {isMenuOpen && createPortal(
+                                  <div
+                                    role="menu"
+                                    aria-label={`${product.name} options`}
+                                    style={menuPosition}
+                                    className="fixed z-300 w-48 overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-1.5 shadow-[0_16px_45px_rgba(50,35,75,0.18)] backdrop-blur-xl"
+                                  >
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        handleProductClick(product._id);
+                                      }}
+                                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-on-surface transition-colors hover:bg-primary/10 hover:text-primary"
+                                    >
+                                      <span className="material-symbols-outlined text-[18px]">
+                                        edit
+                                      </span>
+                                      Edit product
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      disabled={busyProductId === product._id}
+                                      onClick={() => handleToggleFeatured(product)}
+                                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-on-surface transition-colors hover:bg-primary/10 hover:text-primary disabled:opacity-50"
+                                    >
+                                      <span
+                                        className="material-symbols-outlined text-[18px]"
+                                        style={
+                                          product.isFeatured
+                                            ? { fontVariationSettings: "'FILL' 1" }
+                                            : undefined
+                                        }
+                                      >
+                                        star
+                                      </span>
+                                      {product.isFeatured
+                                        ? "Remove featured"
+                                        : "Mark as featured"}
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      disabled={busyProductId === product._id}
+                                      onClick={() => handleDuplicateProduct(product)}
+                                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-on-surface transition-colors hover:bg-primary/10 hover:text-primary disabled:opacity-50"
+                                    >
+                                      <span className="material-symbols-outlined text-[18px]">
+                                        content_copy
+                                      </span>
+                                      Duplicate
+                                    </button>
+
+                                    <div className="my-1 border-t border-outline-variant/40" />
+
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        setDeleteError("");
+                                        setProductToDelete(product);
+                                      }}
+                                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-error transition-colors hover:bg-error-container/60"
+                                    >
+                                      <span className="material-symbols-outlined text-[18px]">
+                                        delete
+                                      </span>
+                                      Delete product
+                                    </button>
+                                  </div>,
+                                  document.body,
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="border-t border-outline-variant/40 px-5 py-3 text-xs text-on-surface-variant" aria-live="polite">
+                Showing {filteredProducts.length} of {tabCounts.all} products
+              </div>
             </div>
           )}
-
-          <div className="mt-8 flex flex-col items-center gap-4">
-            <p className="text-[10px] font-label-mono uppercase tracking-widest text-on-surface-variant/60">
-              Showing {filteredProducts.length} of {products.length} Products
-            </p>
-            <div className="relative h-1 w-64 overflow-hidden rounded-full bg-primary/5">
-              <div className="absolute inset-y-0 left-0 w-1/4 bg-primary shadow-[0_0_10px_rgba(109,59,215,0.5)]" />
-            </div>
-            <button className="glass-card group flex items-center gap-3 rounded-full px-6 py-3 transition-all hover:bg-primary/10">
-              <span className="font-label-mono text-label-mono uppercase tracking-[0.2em] transition-colors group-hover:text-primary">
-                Load More
-              </span>
-              <span className="material-symbols-outlined text-[18px] transition-transform group-hover:translate-y-1">
-                expand_more
-              </span>
-            </button>
-          </div>
         </div>
       </main>
 
@@ -640,4 +660,4 @@ function Inventory() {
   );
 }
 
-export default Inventory;
+export default Product;

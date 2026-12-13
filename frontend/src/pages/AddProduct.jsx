@@ -142,7 +142,7 @@ function AddProduct() {
     setSavedProduct(null);
     setNotification(null);
     setTagInput("");
-    navigate("/admin/inventory/add-product");
+    navigate("/admin/products/add-product");
   };
 
   const toggleCollectionSelection = (collectionId) => {
@@ -261,7 +261,7 @@ function AddProduct() {
           : "Product created successfully!",
       });
       if (!productId && savedId) {
-        navigate(`/admin/inventory/add-product?id=${encodeURI(savedId)}`);
+        navigate(`/admin/products/add-product?id=${encodeURI(savedId)}`);
       }
     } catch (error) {
       console.error(
@@ -382,13 +382,13 @@ function AddProduct() {
       />
 
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-8">
-        <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-8 md:py-8">
+        <div className="mx-auto max-width space-y-6 px-4 py-6 md:px-8 md:py-8">
           {/* Top Banner / Breadcrumb Area */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <Link
-                  to="/admin/inventory"
+                  to="/admin/products"
                   className="font-label-mono text-[10px] uppercase tracking-widest text-primary transition-colors hover:underline"
                 >
                   Products
@@ -406,7 +406,7 @@ function AddProduct() {
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => navigate("/admin/inventory")}
+                onClick={() => navigate("/admin/products")}
                 className="cursor-pointer rounded-full border border-outline-variant/60 bg-surface-container-high/60 px-5 py-2 font-label-mono text-xs uppercase tracking-wider text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface active:scale-95"
               >
                 Cancel

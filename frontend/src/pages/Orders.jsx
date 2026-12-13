@@ -294,7 +294,7 @@ function Orders() {
       <PageHeader title="Orders" buttonLabel="Create Order" buttonTo="/admin/orders/create-order" />
 
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-10">
-        <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 md:px-8 md:py-8">
+        <div className="mx-auto max-width space-y-8 px-4 py-6 md:px-8 md:py-8">
 
           {/* Minimal Header */}
           <section>

@@ -5,7 +5,7 @@
 
 export const NAV_ITEMS = [
   { label: "Dashboard", to: "/admin", icon: "dashboard" },
-  { label: "Products", to: "/admin/inventory", icon: "inventory_2" },
+  { label: "Products", to: "/admin/products", icon: "inventory_2" },
   { label: "Collections", to: "/admin/collections", icon: "collections_bookmark" },
   { label: "Media Gallery", to: "/admin/media-gallery", icon: "photo_library" },
   { label: "Orders", to: "/admin/orders", icon: "shopping_cart" },

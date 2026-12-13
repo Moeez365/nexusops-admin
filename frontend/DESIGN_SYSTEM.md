@@ -19,7 +19,7 @@ Core visual traits across the app:
 
 **Canonical reference implementations in `src/pages/`**:
 - Overview & charts: `Dashboard.jsx` (minimal stat overview), `Analytics.jsx` (period charts & telemetry)
-- Filterable lists & tables: `Inventory.jsx`, `Collection.jsx`, `Orders.jsx`, `Customers.jsx`
+- Filterable lists & tables: `Product.jsx`, `Collection.jsx`, `Orders.jsx`, `Customers.jsx`
 - Create / Edit forms: `AddProduct.jsx`, `AddCollection.jsx`, `CreateOrder.jsx`, `EditOrder.jsx`, `AddCustomer.jsx`
 - Media asset workflows: `MediaGallery.jsx`, `UploadImages.jsx`
 - Multi-tab configuration: `Settings.jsx` (5 tabs)
@@ -104,8 +104,8 @@ Root `/` redirects to `/admin`.
 | :--- | :--- | :--- |
 | `/login` | `Login` | — (standalone auth route) |
 | `/admin` | `Dashboard` | `Dashboard` (`dashboard`) |
-| `/admin/inventory` | `Inventory` | `Products` (`inventory_2`) |
-| `/admin/inventory/add-product` | `AddProduct` | — (child of Products) |
+| `/admin/products` | `Product` | `Products` (`inventory_2`) |
+| `/admin/products/add-product` | `AddProduct` | — (child of Products) |
 | `/admin/collections` | `Collection` | `Collections` (`collections_bookmark`) |
 | `/admin/collections/add-collection` | `AddCollection` | — (child of Collections) |
 | `/admin/media-gallery` | `MediaGallery` | `Media Gallery` (`photo_library`) |
@@ -134,12 +134,14 @@ Every top-level and form page follows this shell:
   />
 
   <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-8">
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-8 md:py-8">
+    <div className="mx-auto max-width space-y-6 px-4 py-6 md:px-8 md:py-8">
       {/* Page sections */}
     </div>
   </main>
 </>
 ```
+
+Use `max-width` (`@utility` in `src/index.css`, currently `1380px`) with `mx-auto` for operational page containers and the shared `PageHeader` inner container. Keep responsive horizontal padding (`px-4 md:px-8`). This caps content within the available area beside the sidebar; it does not set a fixed width. Login, reading-focused content such as About, dialogs, and inner form fields may retain narrower limits.
 
 *Note:* All main admin pages (including `Dashboard.jsx`) use `<PageHeader />`; `Login.jsx` renders outside `AppLayout` without the sidebar or `<PageHeader />`.
 
@@ -217,7 +219,7 @@ Label convention:
 
 ### `<ListFilterToolbar />` & `<ToolbarSelect />` (`src/components/ListFilterToolbar.jsx`)
 
-Standard toolbar for list pages (`Inventory.jsx`, `Collection.jsx`, `Orders.jsx`, `Customers.jsx`). Supports:
+Standard toolbar for list pages (`Product.jsx`, `Collection.jsx`, `Orders.jsx`, `Customers.jsx`). Supports:
 - Status/tier filter `tabs` (`[{ id, label, count }]`) with tabular pill counts
 - Debounced/controlled `searchQuery` input with left `search` icon and clear button
 - Child filter dropdown slots rendered with `<ToolbarSelect ariaLabel="..." value={...} onChange={...} options={[...]} />`
@@ -277,7 +279,7 @@ Wraps product and media images with `.media-image-loading` skeleton shimmer duri
 
 ## 5. Standard Page Layouts
 
-### A. List / Directory Page (`Orders.jsx`, `Inventory.jsx`, `Collection.jsx`, `Customers.jsx`)
+### A. List / Directory Page (`Orders.jsx`, `Product.jsx`, `Collection.jsx`, `Customers.jsx`)
 
 1. `<PageHeader />` routing to the create view or opening a creation modal.
 2. Minimal title section (`font-label-mono text-[10px] uppercase tracking-[0.2em] text-primary` eyebrow + `<h1>` + subtitle).

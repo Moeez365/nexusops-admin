@@ -5,13 +5,14 @@ import {
   NavLink,
   Navigate,
   Outlet,
+  useLocation,
   Route,
   Routes,
 } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import About from "./pages/About";
 import AddProduct from "./pages/AddProduct";
-import Inventory from "./pages/Inventory";
+import Product from "./pages/Product";
 import MediaGallery from "./pages/MediaGallery";
 import Collection from "./pages/Collection";
 import AddCollection from "./pages/AddCollection";
@@ -279,6 +280,12 @@ function AppLayout() {
   );
 }
 
+function LegacyProductRedirect() {
+  const { pathname, search, hash } = useLocation();
+  const productPath = pathname.replace(/^\/admin\/inventory(?=\/|$)/, "/admin/products");
+  return <Navigate to={`${productPath}${search}${hash}`} replace />;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -299,8 +306,9 @@ function App() {
             <Route path=":id/edit" element={<EditOrder />} />
           </Route>
           <Route path="settings" element={<Settings />} />
-          <Route path="inventory">
-            <Route index element={<Inventory />} />
+          <Route path="inventory/*" element={<LegacyProductRedirect />} />
+          <Route path="products">
+            <Route index element={<Product />} />
             <Route path="add-product" element={<AddProduct />} />
           </Route>
           <Route path="media-gallery" element={<MediaGallery />} />

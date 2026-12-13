@@ -73,7 +73,7 @@ function MediaGallery() {
         onButtonClick={() => setIsUploadOpen(true)}
       />
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-6">
-        <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 md:px-8 md:py-8">
+        <div className="mx-auto max-width space-y-8 px-4 py-6 md:px-8 md:py-8">
           <section className="grid gap-6 lg:grid-cols-12">
             <div className="flex flex-col justify-center lg:col-span-7">
               <p className="font-label-mono text-[10px] uppercase tracking-[0.2em] text-primary">
