@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
   Link,
@@ -24,14 +24,17 @@ import Analytics from "./pages/Analytics";
 import Customers from "./pages/Customers";
 import AddCustomer from "./pages/AddCustomer";
 import Login from "./pages/Login";
+import ComingSoon from "./pages/ComingSoon";
 import NexaOpsLogo from "./components/NexaOpsLogo";
 import {
   NAV_ITEMS,
+  NAV_GROUPS,
   DESKTOP_NAV_STORAGE_KEY,
   LEGACY_NAV_STORAGE_KEY,
 } from "./constants/navigation";
 
 function AppLayout() {
+  const mobileNavRef = useRef(null);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(() => {
     try {
@@ -68,72 +71,86 @@ function AppLayout() {
     };
   }, []);
 
-  const renderNavLink = (
-    item,
-    animationIndex = undefined,
-    isCollapsed = false,
-    onNavigate = undefined,
-  ) => {
-    if (isCollapsed) {
-      return (
-        <NavLink
-          key={item.label}
-          to={item.to}
-          end={item.to === "/admin"}
-          title={item.label}
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            `group relative flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-200 hover:bg-primary/10 hover:text-primary ${
-              isActive
-                ? "bg-primary text-on-primary shadow-[0_4px_14px_rgba(109,59,215,0.28)]"
-                : "text-on-surface-variant"
-            }`
-          }
-        >
-          <span className="material-symbols-outlined text-[20px] transition-transform group-hover:scale-110">
-            {item.icon}
-          </span>
-          <span className="pointer-events-none absolute left-full ml-3 z-[70] hidden whitespace-nowrap rounded-lg border border-outline-variant/60 bg-surface-container-highest px-2.5 py-1 font-label-mono text-[10px] uppercase tracking-wider text-on-surface shadow-lg group-hover:block">
-            {item.label}
-          </span>
-        </NavLink>
-      );
-    }
+  useEffect(() => {
+    if (!isMobileNavOpen) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const panel = mobileNavRef.current;
+    panel.querySelector("a, button")?.focus();
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsMobileNavOpen(false);
+      if (event.key !== "Tab") return;
+      const controls = panel.querySelectorAll("a, button");
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    const desktopQuery = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = (event) => {
+      if (event.matches) setIsMobileNavOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    desktopQuery.addEventListener("change", closeOnDesktop);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      desktopQuery.removeEventListener("change", closeOnDesktop);
+      previousFocus?.focus();
+    };
+  }, [isMobileNavOpen]);
 
-    return (
-      <NavLink
-        key={item.label}
-        to={item.to}
-        end={item.to === "/admin"}
-        onClick={onNavigate}
-        style={
-          animationIndex === undefined
-            ? undefined
-            : { animationDelay: `${animationIndex * 34 + 90}ms` }
-        }
-        className={({ isActive }) =>
-          `group relative flex items-center rounded-lg px-4 py-2 transition-all duration-300 hover:bg-primary/5 hover:text-primary ${
-            animationIndex === undefined ? "" : "mobile-nav-link"
-          } ${
-            isActive
-              ? "border-r-2 border-primary bg-primary/5 text-primary"
-              : "text-on-surface-variant"
-          }`
-        }
+  const renderNavigation = (isCollapsed = false, onNavigate) =>
+    NAV_GROUPS.map((group, groupIndex) => (
+      <div
+        key={group.label}
+        role="group"
+        aria-label={group.label}
+        className={groupIndex ? "mt-3 border-t border-outline-variant/50 pt-3" : ""}
       >
-        <span className="material-symbols-outlined mr-4 transition-transform group-hover:scale-110">
-          {item.icon}
-        </span>
-        <span className="font-label-mono text-label-mono uppercase tracking-widest">
-          {item.label}
-        </span>
-      </NavLink>
-    );
-  };
+        {groupIndex > 0 && (
+          <p className={isCollapsed ? "sr-only" : "mb-1 px-3 text-xs font-medium text-on-surface-variant"}>
+            {group.label}
+          </p>
+        )}
+        <div className="space-y-0.5">
+          {group.items.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === "/admin"}
+              title={isCollapsed ? item.label : undefined}
+              aria-label={item.label}
+              onClick={onNavigate}
+              className={({ isActive }) =>
+                `flex min-h-10 shrink-0 items-center rounded-lg text-sm transition-colors ${
+                  isCollapsed ? "mx-auto w-11 justify-center" : "gap-3 px-3"
+                } ${
+                  isActive
+                    ? "bg-primary-container font-semibold text-primary"
+                    : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
+                }`
+              }
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
+                {item.icon}
+              </span>
+              <span className={isCollapsed ? "sr-only" : "truncate"}>{item.label}</span>
+            </NavLink>
+          ))}
+        </div>
+      </div>
+    ));
 
   return (
     <div className="min-h-screen bg-background text-on-surface">
-      <div className="flex min-h-screen flex-col md:flex-row">
+      <div className="flex min-h-dvh flex-col md:flex-row">
         {isMobileNavOpen && (
           <div className="fixed inset-0 z-[60] md:hidden">
             <button
@@ -142,8 +159,8 @@ function AppLayout() {
               aria-label="Close navigation"
               onClick={() => setIsMobileNavOpen(false)}
             />
-            <aside className="mobile-nav-panel absolute left-0 top-0 flex h-full w-80 max-w-[86vw] flex-col border-r border-outline-variant/40 bg-surface-container-lowest/95 px-4 py-5 shadow-[0_24px_70px_rgba(50,35,75,0.22)] backdrop-blur-2xl">
-              <div className="mobile-nav-brand mb-6 flex items-center justify-between">
+            <aside ref={mobileNavRef} role="dialog" aria-modal="true" aria-label="Navigation" className="mobile-nav-panel absolute left-0 top-0 flex h-full w-80 max-w-[86vw] flex-col border-r border-outline-variant/40 bg-surface-container-lowest/95 px-4 py-5 shadow-[0_24px_70px_rgba(50,35,75,0.22)] backdrop-blur-2xl">
+              <div className="mobile-nav-brand mb-3 shrink-0 border-b border-outline-variant/50 pb-4 flex items-center justify-between">
                 <Link
                   to="/admin"
                   onClick={() => setIsMobileNavOpen(false)}
@@ -161,15 +178,11 @@ function AppLayout() {
                 </button>
               </div>
 
-              <nav className="flex-1 space-y-1 overflow-y-auto">
-                {NAV_ITEMS.map((item, index) =>
-                  renderNavLink(item, index, false, () =>
-                    setIsMobileNavOpen(false),
-                  ),
-                )}
+              <nav aria-label="Main navigation" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">
+                {renderNavigation(false, () => setIsMobileNavOpen(false))}
               </nav>
 
-              <div className="mt-4 flex items-center justify-between border-t border-outline-variant/40 pt-4">
+              <div className="mt-3 flex shrink-0 items-center justify-between border-t border-outline-variant/40 pt-4">
                 <span className="font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant opacity-60">
                   NexaOps Admin v1.0.4
                 </span>
@@ -187,15 +200,16 @@ function AppLayout() {
           }`}
         />
         <aside
-          className={`fixed left-0 top-0 z-50 hidden h-screen flex-col border-r border-outline-variant/40 bg-surface-container-lowest/90 py-6 backdrop-blur-2xl transition-[width,padding] duration-300 ease-in-out md:flex ${
+          className={`fixed left-0 top-0 z-50 hidden h-dvh flex-col border-r border-outline-variant/40 bg-surface-container-lowest/90 py-4 backdrop-blur-2xl transition-[width,padding] duration-300 ease-in-out md:flex ${
             isDesktopCollapsed ? "w-20 px-2.5 items-center" : "w-72 px-4"
           }`}
         >
           {isDesktopCollapsed ? (
-            <div className="mb-6 flex flex-col items-center gap-3">
+            <div className="mb-3 flex shrink-0 flex-col items-center gap-3 border-b border-outline-variant/50 pb-3">
               <Link
                 to="/admin"
                 title="NexaOps Admin"
+                aria-label="NexaOps Admin dashboard"
                 className="flex justify-center"
               >
                 <NexaOpsLogo size="sm" showText={false} />
@@ -213,7 +227,7 @@ function AppLayout() {
               </button>
             </div>
           ) : (
-            <div className="mb-6 flex flex-col">
+            <div className="mb-3 flex shrink-0 flex-col border-b border-outline-variant/50 pb-4">
               <div className="flex items-center justify-between px-1">
                 <Link to="/admin" className="inline-flex items-center">
                   <NexaOpsLogo size="lg" />
@@ -233,20 +247,12 @@ function AppLayout() {
             </div>
           )}
 
-          <nav
-            className={`flex-1 space-y-1.5 ${
-              isDesktopCollapsed
-                ? "flex w-full flex-col items-center overflow-visible"
-                : "w-full overflow-y-auto no-scrollbar"
-            }`}
-          >
-            {NAV_ITEMS.map((item) =>
-              renderNavLink(item, undefined, isDesktopCollapsed),
-            )}
+          <nav aria-label="Main navigation" className="min-h-0 w-full flex-1 overflow-y-auto overscroll-contain p-1">
+            {renderNavigation(isDesktopCollapsed)}
           </nav>
 
           <div
-            className={`border-t border-outline-variant/40 pt-4 ${
+            className={`mt-3 shrink-0 border-t border-outline-variant/40 pt-3 ${
               isDesktopCollapsed
                 ? "flex w-full items-center justify-center"
                 : "flex w-full items-center justify-between"
@@ -294,6 +300,13 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<AppLayout />}>
           <Route index element={<Dashboard />} />
+          {NAV_ITEMS.filter((item) => item.comingSoon).map((item) => (
+            <Route
+              key={item.to}
+              path={item.to.slice("/admin/".length)}
+              element={<ComingSoon title={item.label} icon={item.icon} />}
+            />
+          ))}
           <Route path="analytics" element={<Analytics />} />
           <Route path="customers">
             <Route index element={<Customers />} />
