@@ -1,5 +1,5 @@
 import { useState } from "react";
-import NexaOpsLogo from "../components/NexaOpsLogo";
+import { login } from "../api/auth";
 
 const inputClass = "h-13 w-full rounded-xl border border-outline-variant/70 bg-surface-container-low/70 pl-12 pr-4 text-base text-on-surface placeholder:text-outline transition-colors hover:border-outline focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-4 focus:ring-primary/10";
 const focusClass = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background";
@@ -9,31 +9,36 @@ function Icon({ children, className = "" }) {
 }
 
 function Login() {
-  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [formData, setFormData] = useState({ email: "", password: "", superAdmin: false });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const [notice, setNotice] = useState("");
 
-  const handleChange = ({ target: { name, value } }) => {
-    setFormData((current) => ({ ...current, [name]: value }));
+  const handleChange = ({ target: { name, value, type, checked } }) => {
+    setFormData((current) => ({ ...current, [name]: type === "checkbox" ? checked : value }));
     setNotice("");
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    // Keep credentials on the page until a real authentication service is connected.
-    setNotice("Sign-in is not available yet. Please contact your workspace administrator for access.");
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setNotice("");
+    try {
+      await login(formData);
+      setFormData((current) => ({ ...current, password: "" }));
+      setNotice("Credentials verified successfully.");
+    } catch (error) {
+      setNotice(error.response?.data?.message || "Unable to sign in. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <main className="relative isolate flex min-h-svh flex-col overflow-hidden bg-background text-on-surface">
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-48 -z-10 h-[36rem] w-[36rem] rounded-full bg-primary-container/60 blur-3xl" />
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-6 py-7 sm:px-10 lg:py-10">
-        <NexaOpsLogo size="lg" />
-        <span className="hidden items-center gap-2 rounded-full border border-outline-variant/50 bg-surface-container-lowest/70 px-3 py-2 font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant sm:inline-flex">
-          <Icon className="text-[14px] text-primary">lock</Icon> Admin workspace
-        </span>
-      </header>
 
       <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-16 px-5 pb-10 pt-6 sm:px-10 lg:grid-cols-2 lg:gap-20 lg:py-12">
         <section aria-labelledby="workspace-heading" className="hidden lg:block">
@@ -69,10 +74,10 @@ function Login() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2.5">
-                <label htmlFor="email" className="block text-sm font-medium">Email address</label>
+                <label htmlFor="email" className="block text-sm font-medium">{formData.superAdmin ? "Username" : "Email address"}</label>
                 <div className="relative">
                   <Icon className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-outline">mail</Icon>
-                  <input id="email" type="email" name="email" autoComplete="username" autoCapitalize="none" spellCheck={false} value={formData.email} onChange={handleChange} placeholder="you@company.com" required className={inputClass} />
+                  <input id="email" type={formData.superAdmin ? "text" : "email"} name="email" autoComplete="username" autoCapitalize="none" spellCheck={false} value={formData.email} onChange={handleChange} placeholder={formData.superAdmin ? "admin" : "you@company.com"} required className={inputClass} />
                 </div>
               </div>
 
@@ -89,13 +94,18 @@ function Login() {
                 {capsLock && <p id="caps-lock-hint" role="status" className="text-xs text-on-surface-variant">Caps Lock is on.</p>}
               </div>
 
+              <label className={`flex min-h-11 cursor-pointer items-center gap-3 text-sm text-on-surface ${focusClass}`}>
+                <input type="checkbox" name="superAdmin" checked={formData.superAdmin} onChange={handleChange} disabled={isSubmitting} className="h-4 w-4 accent-primary" />
+                Sign in as super admin
+              </label>
+
               <div>
                 <div role="status" aria-live="polite" aria-atomic="true">
                   {notice && <p className="mb-4 rounded-xl border border-primary/15 bg-primary-container/40 p-3 text-sm leading-6 text-on-primary-container">{notice}</p>}
                 </div>
 
-                <button type="submit" className={`group flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-on-primary shadow-[0_6px_16px_rgba(109,59,215,0.18)] transition-colors hover:bg-on-primary-fixed-variant active:bg-on-primary-container ${focusClass}`}>
-                  Sign in to workspace <Icon className="text-[18px] motion-safe:transition-transform motion-safe:group-hover:translate-x-1">arrow_forward</Icon>
+                <button type="submit" disabled={isSubmitting} className={`group flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-on-primary shadow-[0_6px_16px_rgba(109,59,215,0.18)] transition-colors hover:bg-on-primary-fixed-variant active:bg-on-primary-container disabled:cursor-wait disabled:opacity-60 ${focusClass}`}>
+                  {isSubmitting ? "Verifying…" : "Sign in to workspace"} <Icon className="text-[18px] motion-safe:transition-transform motion-safe:group-hover:translate-x-1">arrow_forward</Icon>
                 </button>
               </div>
             </form>
