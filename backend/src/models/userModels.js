@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
-export const USER_ROLES = Object.freeze(["admin", "editor"]);
+export const USER_ROLES = Object.freeze(["super-admin", "admin", "editor", "manager"]);
 
 const hidePassword = (_document, result) => {
   delete result.password;
@@ -62,7 +62,7 @@ const userSchema = new mongoose.Schema(
   },
 );
 
-userSchema.index({ role: 1, isActive: 1 });
+userSchema.index({email:1, role: 1, isActive: 1 });
 
 userSchema.virtual("initials").get(function () {
   return (this.name || "")

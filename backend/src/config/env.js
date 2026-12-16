@@ -18,6 +18,7 @@ const config = {
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
   GOOGLE_AI_API_KEY:process.env.GOOGLE_AI_API_KEY,
   REDIS_URL:process.env.REDIS_URL,
+  SUPER_ADMIN_PASSWORD: process.env.SUPER_ADMIN_PASSWORD
 };
 
 
