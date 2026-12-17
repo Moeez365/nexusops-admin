@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import PageHeader from "../components/PageHeader";
+import PageActions from "../components/PageActions";
 import { getOrderById, updateOrder, updateOrderStatus } from "../api/orders";
 import { getStoreSettings } from "../api/settings";
 import { ShimmerImage } from "../components/common";
@@ -379,17 +379,9 @@ function EditOrder() {
 
   return (
     <>
-      <PageHeader
-        title={`Edit Order`}
-        buttonLabel={isSubmitting ? "Saving..." : "Save Changes"}
-        buttonIcon="save"
-        buttonDisabled={isSubmitting}
-        onButtonClick={handleUpdateOrder}
-      />
-
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-8">
         <div className="mx-auto max-width space-y-6 px-4 py-6 md:px-8 md:py-8">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <Link
@@ -411,6 +403,12 @@ function EditOrder() {
                 Edit Order
               </h1>
             </div>
+            <PageActions
+              buttonLabel={isSubmitting ? "Saving..." : "Save Changes"}
+              buttonIcon="save"
+              buttonDisabled={isSubmitting}
+              onButtonClick={handleUpdateOrder}
+            />
           </div>
 
           {errorMessage && (

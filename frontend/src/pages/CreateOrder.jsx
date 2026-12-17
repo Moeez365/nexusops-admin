@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import PageHeader from "../components/PageHeader";
 import { createOrder } from "../api/orders";
 import { getProducts } from "../api/products";
 import { getStoreSettings } from "../api/settings";
@@ -300,21 +299,10 @@ function CreateOrder() {
 
   return (
     <>
-      <PageHeader
-        title="Create Bespoke Order"
-        buttonLabel={isSubmitting ? "Processing..." : "Save & Dispatch"}
-        buttonIcon="local_shipping"
-        buttonDisabled={isSubmitting}
-        onButtonClick={() => handleSubmitOrder("Processing", "Paid")}
-        secondaryButtonLabel="Save as Draft"
-        secondaryButtonIcon="drafts"
-        onSecondaryButtonClick={() => handleSubmitOrder("Pending", "Pending")}
-      />
-
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-8">
         <div className="mx-auto max-width space-y-6 px-4 py-6 md:px-8 md:py-8">
           {/* Top Banner / Breadcrumb Area */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <Link
@@ -333,7 +321,7 @@ function CreateOrder() {
               </h1>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => handleSubmitOrder("Pending", "Pending")}
@@ -351,7 +339,7 @@ function CreateOrder() {
                 <span className="material-symbols-outlined text-[18px]">
                   local_shipping
                 </span>
-                <span>Save &amp; Dispatch Order</span>
+                <span>{isSubmitting ? "Processing..." : "Save & Dispatch Order"}</span>
               </button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import PageHeader from "../components/PageHeader";
+import PageActions from "../components/PageActions";
 import ListFilterToolbar, {
   ToolbarSelect,
 } from "../components/ListFilterToolbar";
@@ -291,16 +291,17 @@ function Orders() {
 
   return (
     <>
-      <PageHeader title="Orders" buttonLabel="Create Order" buttonTo="/admin/orders/create-order" />
-
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-10">
         <div className="mx-auto max-width space-y-8 px-4 py-6 md:px-8 md:py-8">
 
           {/* Minimal Header */}
-          <section>
-            <p className="font-label-mono text-[10px] uppercase tracking-[0.2em] text-primary">Commerce</p>
-            <h1 className="mt-1 font-headline-lg text-2xl tracking-tight md:text-headline-lg">Orders</h1>
-            <p className="mt-1 text-body-base text-on-surface-variant">Track and manage customer purchases.</p>
+          <section className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end md:justify-between">
+            <div>
+              <p className="font-label-mono text-[10px] uppercase tracking-[0.2em] text-primary">Commerce</p>
+              <h1 className="mt-1 font-headline-lg text-2xl tracking-tight md:text-headline-lg">Orders</h1>
+              <p className="mt-1 text-body-base text-on-surface-variant">Track and manage customer purchases.</p>
+            </div>
+            <PageActions buttonLabel="Create Order" buttonTo="/admin/orders/create-order" />
           </section>
 
           {/* Toast Notification */}

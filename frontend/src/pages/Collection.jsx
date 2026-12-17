@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import PageHeader from "../components/PageHeader";
+import PageActions from "../components/PageActions";
 import { deleteCollection, getCollections } from "../api/collections";
 import ListFilterToolbar, {
   ToolbarSelect,
@@ -172,29 +172,29 @@ function Collection() {
 
   return (
     <>
-      <PageHeader
-        title="Collections"
-        buttonLabel="Add Collection"
-        buttonTo="/admin/collections/add-collection"
-      />
-
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-8">
         <div className="mx-auto max-width space-y-8 px-4 py-6 md:px-8 md:py-8">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end md:justify-between">
             <div>
               <span className="font-label-mono text-label-mono uppercase tracking-[0.25em] text-primary">
                 Product organization
               </span>
-              <h2 className="mt-2 font-headline-lg text-headline-lg">
+              <h1 className="mt-2 font-headline-lg text-headline-lg">
                 Collections
-              </h2>
+              </h1>
               <p className="mt-1 font-body-base text-body-base text-on-surface-variant">
                 Manage your luxury product collections and their inventory.
               </p>
             </div>
-            <div className="flex items-center gap-2 font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              {tabCounts.all} total collections
+            <div className="flex flex-col items-start gap-3 md:items-end">
+              <div className="flex items-center gap-2 font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant">
+                <span className="h-2 w-2 rounded-full bg-primary" />
+                {tabCounts.all} total collections
+              </div>
+              <PageActions
+                buttonLabel="Add Collection"
+                buttonTo="/admin/collections/add-collection"
+              />
             </div>
           </div>
 

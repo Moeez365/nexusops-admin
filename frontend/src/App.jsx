@@ -24,6 +24,8 @@ import Analytics from "./pages/Analytics";
 import Customers from "./pages/Customers";
 import AddCustomer from "./pages/AddCustomer";
 import Login from "./pages/Login";
+import AuthenticatedLayout from "./components/AuthenticatedLayout";
+import AccountNavbar from "./components/AccountNavbar";
 import ComingSoon from "./pages/ComingSoon";
 import NexaOpsLogo from "./components/NexaOpsLogo";
 import {
@@ -33,7 +35,7 @@ import {
   LEGACY_NAV_STORAGE_KEY,
 } from "./constants/navigation";
 
-function AppLayout() {
+function AppLayout({ account }) {
   const mobileNavRef = useRef(null);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(() => {
@@ -279,6 +281,7 @@ function AppLayout() {
           </div>
         </aside>
         <div className="min-w-0 flex-1">
+          <AccountNavbar {...account} />
           <Outlet />
         </div>
       </div>
@@ -298,7 +301,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/admin" replace />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/admin" element={<AppLayout />}>
+        <Route path="/admin" element={<AuthenticatedLayout>{(account) => <AppLayout account={account} />}</AuthenticatedLayout>}>
           <Route index element={<Dashboard />} />
           {NAV_ITEMS.filter((item) => item.comingSoon).map((item) => (
             <Route

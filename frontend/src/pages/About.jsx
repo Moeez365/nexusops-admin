@@ -1,10 +1,9 @@
-import PageHeader from "../components/PageHeader";
+import PageActions from "../components/PageActions";
 import NexaOpsLogo from "../components/NexaOpsLogo";
 
 function About() {
   return (
     <>
-      <PageHeader title="About NexaOps" buttonLabel="Add Product" />
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-12">
         <div className="mx-auto max-w-5xl px-4 py-8 md:px-8 md:py-12">
           <section className="rounded-2xl border border-outline-variant/60 bg-surface-container/70 p-8 shadow-[0_16px_45px_rgba(50,35,75,0.10)] backdrop-blur-xl">
@@ -17,6 +16,9 @@ function About() {
               assets, and insured order fulfillment into a single precision
               command center.
             </p>
+            <div className="mt-6 flex">
+              <PageActions buttonLabel="Add Product" buttonTo="/admin/products/add-product" />
+            </div>
           </section>
         </div>
       </main>

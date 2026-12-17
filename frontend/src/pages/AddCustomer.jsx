@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import GalleryDialog from "../components/GalleryDialog";
-import PageHeader from "../components/PageHeader";
 import { ShimmerImage } from "../components/common";
 import uploadImages from "../api/image";
 import { createUser, getUserById, updateUser } from "../api/users";
@@ -309,21 +308,10 @@ function AddCustomer() {
 
   return (
     <>
-      <PageHeader
-        title={isEditMode ? "Edit Customer" : "Add Customer"}
-        secondaryButtonLabel="Add New Customer"
-        secondaryButtonIcon="add"
-        onSecondaryButtonClick={handleAddNewCustomer}
-        buttonLabel={saveLabel}
-        buttonIcon={saveIcon}
-        onButtonClick={handleSubmit}
-        buttonDisabled={isSaveDisabled}
-      />
-
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-8">
         <div className="mx-auto max-width space-y-6 px-4 py-6 md:px-8 md:py-8">
           {/* Top Banner / Breadcrumb Area */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="mb-1.5 flex items-center gap-2">
                 <Link
@@ -342,9 +330,10 @@ function AddCustomer() {
               </h1>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={() => navigate("/admin/customers")}
                 className="cursor-pointer rounded-full border border-outline-variant/60 bg-surface-container-high/60 px-5 py-2 font-label-mono text-xs uppercase tracking-wider text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface active:scale-95"
               >
@@ -353,6 +342,7 @@ function AddCustomer() {
               {isEditMode && (
                 <button
                   type="button"
+                  disabled={isSubmitting}
                   onClick={handleAddNewCustomer}
                   className="cursor-pointer rounded-full border border-outline-variant/60 bg-surface-container-high/60 px-5 py-2 font-label-mono text-xs uppercase tracking-wider text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface active:scale-95"
                 >

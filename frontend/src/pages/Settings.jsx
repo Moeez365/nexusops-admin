@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import PropTypes from "prop-types";
-import PageHeader from "../components/PageHeader";
+import PageActions from "../components/PageActions";
 import NexaOpsLogo from "../components/NexaOpsLogo";
 import { getStoreSettings, updateStoreSettings, resetDefaultSettings } from "../api/settings";
 
@@ -557,28 +557,11 @@ function Settings() {
 
   return (
     <>
-      <PageHeader
-        title="Settings"
-        buttonLabel={
-          saving
-            ? "Saving..."
-            : hasChanges
-            ? `Save Changes (${changedSections.length})`
-            : "Save Settings"
-        }
-        buttonIcon={saving ? "sync" : "save"}
-        buttonDisabled={saving || resetting}
-        onButtonClick={handleSave}
-        secondaryButtonLabel="Reset Defaults"
-        secondaryButtonIcon="restart_alt"
-        onSecondaryButtonClick={() => setShowResetModal(true)}
-      />
-
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-12">
         <div className="mx-auto max-width space-y-8 px-4 py-6 md:px-8 md:py-8">
 
           {/* Section: Header title & sync status */}
-          <section className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+          <section className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-end md:justify-between">
             <div>
               <p className="font-label-mono text-[10px] uppercase tracking-[0.2em] text-primary">
                 NexaOps Store Control Center
@@ -590,21 +573,39 @@ function Settings() {
                 Configure profile, pricing, multi-currency defaults, payment gateways, armored fulfillment, and staff security.
               </p>
             </div>
-            <div className="flex items-center gap-2 font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  loading
-                    ? "bg-amber-500 animate-ping"
+            <div className="flex flex-col items-start gap-3 md:items-end">
+              <div className="flex items-center gap-2 font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    loading
+                      ? "bg-amber-500 animate-ping"
+                      : hasChanges
+                      ? "bg-amber-500 animate-pulse"
+                      : "bg-primary animate-pulse"
+                  }`}
+                />
+                {loading
+                  ? "Syncing database..."
+                  : hasChanges
+                  ? `${changedSections.length} unsaved change${changedSections.length > 1 ? "s" : ""}`
+                  : securityAndAlerts.syncStatus || "NexaOps synced"}
+              </div>
+              <PageActions
+                buttonLabel={
+                  saving
+                    ? "Saving..."
                     : hasChanges
-                    ? "bg-amber-500 animate-pulse"
-                    : "bg-primary animate-pulse"
-                }`}
+                    ? `Save Changes (${changedSections.length})`
+                    : "Save Settings"
+                }
+                buttonIcon={saving ? "sync" : "save"}
+                buttonDisabled={saving || resetting}
+                onButtonClick={handleSave}
+                secondaryButtonDisabled={saving || resetting}
+                secondaryButtonLabel="Reset Defaults"
+                secondaryButtonIcon="restart_alt"
+                onSecondaryButtonClick={() => setShowResetModal(true)}
               />
-              {loading
-                ? "Syncing database..."
-                : hasChanges
-                ? `${changedSections.length} unsaved change${changedSections.length > 1 ? "s" : ""}`
-                : securityAndAlerts.syncStatus || "NexaOps synced"}
             </div>
           </section>
 

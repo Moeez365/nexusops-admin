@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import PageHeader from "../components/PageHeader";
+import PageActions from "../components/PageActions";
 import { Chart } from "@tanstack/react-charts";
 import { defineChart, areaY, lineY, dot, d3Curve } from "@tanstack/charts";
 import { scalePoint } from "@tanstack/charts/scales/point";
@@ -407,47 +407,47 @@ function Analytics() {
 
   return (
     <>
-      <PageHeader
-        title="Analytics"
-        buttonLabel="Export Report"
-        buttonIcon="download"
-        onButtonClick={() => window.print()}
-      />
-
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-6">
         <div className="mx-auto max-width space-y-6 px-4 py-6 md:px-8 md:py-8">
           {/* Header & Period Switcher */}
-          <section className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <section className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end md:justify-between">
             <div>
               <p className="font-label-mono text-[10px] uppercase tracking-[0.2em] text-primary">
                 NexaOps intelligence
               </p>
-              <h3 className="mt-1 font-headline-lg text-2xl tracking-tight md:text-headline-lg">
+              <h1 className="mt-1 font-headline-lg text-2xl tracking-tight md:text-headline-lg">
                 Revenue &amp; telemetry analytics
-              </h3>
+              </h1>
               <p className="mt-1 text-body-base text-on-surface-variant">
                 Compare store performance across Today, This Month, and This Year.
               </p>
             </div>
 
-            <div className="inline-flex flex-wrap items-center rounded-xl border border-outline-variant/60 bg-surface-container/70 p-1 backdrop-blur-xl">
-              {ANALYTICS_PERIODS.map((period) => {
-                const active = selectedPeriod === period.id;
-                return (
-                  <button
-                    key={period.id}
-                    type="button"
-                    onClick={() => handlePeriodChange(period.id)}
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-widest transition-all ${
-                      active
-                        ? "bg-primary text-on-primary shadow-[0_4px_12px_rgba(109,59,215,0.22)]"
-                        : "text-on-surface-variant hover:bg-primary/5 hover:text-primary"
-                    }`}
-                  >
-                    {period.label}
-                  </button>
-                );
-              })}
+            <div className="flex flex-col items-start gap-3 sm:items-end">
+              <div className="inline-flex flex-wrap items-center rounded-xl border border-outline-variant/60 bg-surface-container/70 p-1 backdrop-blur-xl">
+                {ANALYTICS_PERIODS.map((period) => {
+                  const active = selectedPeriod === period.id;
+                  return (
+                    <button
+                      key={period.id}
+                      type="button"
+                      onClick={() => handlePeriodChange(period.id)}
+                      className={`cursor-pointer rounded-lg px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-widest transition-all ${
+                        active
+                          ? "bg-primary text-on-primary shadow-[0_4px_12px_rgba(109,59,215,0.22)]"
+                          : "text-on-surface-variant hover:bg-primary/5 hover:text-primary"
+                      }`}
+                    >
+                      {period.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <PageActions
+                buttonLabel="Export Report"
+                buttonIcon="download"
+                onButtonClick={() => window.print()}
+              />
             </div>
           </section>
 

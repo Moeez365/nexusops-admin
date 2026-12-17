@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { deleteImage, getImages } from "../api/image";
-import PageHeader from "../components/PageHeader";
+import PageActions from "../components/PageActions";
 import ImagePreview from "../components/ImagePreview";
 import UploadDialog from "../components/UploadDialog";
 import { ConfirmModal, ShimmerImage } from "../components/common";
@@ -67,25 +67,26 @@ function MediaGallery() {
 
   return (
     <>
-      <PageHeader
-        title="Media Gallery"
-        buttonLabel="Upload New"
-        onButtonClick={() => setIsUploadOpen(true)}
-      />
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-6">
         <div className="mx-auto max-width space-y-8 px-4 py-6 md:px-8 md:py-8">
           <section className="grid gap-6 lg:grid-cols-12">
-            <div className="flex flex-col justify-center lg:col-span-7">
-              <p className="font-label-mono text-[10px] uppercase tracking-[0.2em] text-primary">
-                Asset library
-              </p>
-              <h3 className="mt-1 font-headline-lg text-2xl tracking-tight md:text-headline-lg">
-                Your visual collection
-              </h3>
-              <p className="mt-2  text-body-base text-on-surface-variant">
-                Manage product photography and brand assets from one curated
-                library.
-              </p>
+            <div className="flex flex-col justify-center gap-4 lg:col-span-7">
+              <div>
+                <p className="font-label-mono text-[10px] uppercase tracking-[0.2em] text-primary">
+                  Asset library
+                </p>
+                <h1 className="mt-1 font-headline-lg text-2xl tracking-tight md:text-headline-lg">
+                  Your visual collection
+                </h1>
+                <p className="mt-2  text-body-base text-on-surface-variant">
+                  Manage product photography and brand assets from one curated
+                  library.
+                </p>
+              </div>
+              <PageActions
+                buttonLabel="Upload New"
+                onButtonClick={() => setIsUploadOpen(true)}
+              />
             </div>
             <div className="rounded-2xl border border-outline-variant/60 bg-surface-container/70 p-5 shadow-[0_16px_45px_rgba(50,35,75,0.10)] backdrop-blur-xl lg:col-span-5">
               <div className="flex justify-between font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant">

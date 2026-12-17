@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
-import PageHeader from "../components/PageHeader";
 import {
   createCollection,
   getCollectionById,
@@ -366,21 +365,10 @@ function AddCollection() {
 
   return (
     <>
-      <PageHeader
-        title={collectionId ? "Edit Collection" : "Add Collection"}
-        secondaryButtonLabel="Add New Collection"
-        secondaryButtonIcon="add"
-        onSecondaryButtonClick={handleAddNewCollection}
-        buttonLabel={isSubmitting ? "Saving..." : "Save Collection"}
-        buttonIcon={isSaveDisabled && !isSubmitting ? "lock" : "save"}
-        onButtonClick={handleSubmit}
-        buttonDisabled={isSaveDisabled}
-      />
-
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-8">
         <div className="mx-auto max-width space-y-6 px-4 py-6 md:px-8 md:py-8">
           {/* Top Banner / Breadcrumb Area */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <Link
@@ -401,9 +389,10 @@ function AddCollection() {
               </h1>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={() => navigate("/admin/collections")}
                 className="cursor-pointer rounded-full border border-outline-variant/60 bg-surface-container-high/60 px-5 py-2 font-label-mono text-xs uppercase tracking-wider text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface active:scale-95"
               >
@@ -412,6 +401,7 @@ function AddCollection() {
               {collectionId && (
                 <button
                   type="button"
+                  disabled={isSubmitting}
                   onClick={handleAddNewCollection}
                   className="cursor-pointer rounded-full border border-outline-variant/60 bg-surface-container-high/60 px-5 py-2 font-label-mono text-xs uppercase tracking-wider text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface active:scale-95"
                 >

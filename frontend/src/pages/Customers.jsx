@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import PageHeader from "../components/PageHeader";
+import PageActions from "../components/PageActions";
 import ListFilterToolbar, {
   ToolbarSelect,
 } from "../components/ListFilterToolbar";
@@ -78,17 +78,10 @@ function Customers() {
 
   return (
     <>
-      <PageHeader
-        title="Customers"
-        buttonLabel="Add Customer"
-        buttonIcon="person_add"
-        buttonTo="/admin/customers/add-customer"
-      />
-
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-10">
         <div className="mx-auto max-width space-y-8 px-4 py-6 md:px-8 md:py-8">
           {/* Header Description */}
-          <section className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <section className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end md:justify-between">
             <div>
               <p className="font-label-mono text-[10px] uppercase tracking-[0.2em] text-primary">
                 Directory
@@ -100,10 +93,17 @@ function Customers() {
                 View and manage your registered clients and VIP patrons.
               </p>
             </div>
-            <div className="flex items-center gap-2 font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              {tabCounts.all}{" "}
-              {tabCounts.all === 1 ? "total customer" : "total customers"}
+            <div className="flex flex-col items-start gap-3 md:items-end">
+              <div className="flex items-center gap-2 font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant">
+                <span className="h-2 w-2 rounded-full bg-primary" />
+                {tabCounts.all}{" "}
+                {tabCounts.all === 1 ? "total customer" : "total customers"}
+              </div>
+              <PageActions
+                buttonLabel="Add Customer"
+                buttonIcon="person_add"
+                buttonTo="/admin/customers/add-customer"
+              />
             </div>
           </section>
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { login } from "../api/auth";
 
 const inputClass = "h-13 w-full rounded-xl border border-outline-variant/70 bg-surface-container-low/70 pl-12 pr-4 text-base text-on-surface placeholder:text-outline transition-colors hover:border-outline focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-4 focus:ring-primary/10";
@@ -9,6 +10,8 @@ function Icon({ children, className = "" }) {
 }
 
 function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [formData, setFormData] = useState({ email: "", password: "", superAdmin: false });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -28,7 +31,8 @@ function Login() {
     try {
       await login(formData);
       setFormData((current) => ({ ...current, password: "" }));
-      setNotice("Credentials verified successfully.");
+      const from = location.state?.from;
+      navigate(typeof from === "string" && /^\/admin(?:[/?#]|$)/.test(from) ? from : "/admin", { replace: true });
     } catch (error) {
       setNotice(error.response?.data?.message || "Unable to sign in. Please try again.");
     } finally {

@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
-import PageHeader from "../components/PageHeader";
 import { StatusBadge } from "../components/common";
 import { useDashboard } from "../hooks";
 
@@ -110,21 +109,11 @@ function Dashboard() {
 
   return (
     <>
-      <PageHeader
-        title="Dashboard"
-        buttonLabel="Create Order"
-        buttonIcon="add"
-        buttonTo="/admin/orders/create-order"
-        secondaryButtonLabel="Add Product"
-        secondaryButtonIcon="add_shopping_cart"
-        secondaryButtonTo="/admin/products/add-product"
-      />
-
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-12">
         <div className="mx-auto max-width space-y-8 px-4 py-6 md:px-8 md:py-8">
 
           {/* ── Page heading + range selector ── */}
-          <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <section className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
             <div>
               <p className="font-label-mono text-[10px] uppercase tracking-[0.2em] text-primary">
                 Overview
@@ -134,25 +123,27 @@ function Dashboard() {
               </h1>
             </div>
 
-            {/* Range pills */}
-            <div className="inline-flex items-center rounded-xl border border-outline-variant/60 bg-surface-container/70 p-1 backdrop-blur-xl">
-              {RANGE_OPTIONS.map(({ label }) => {
-                const active = activeRange === label;
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => setActiveRange(label)}
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-widest transition-all ${
-                      active
-                        ? "bg-primary text-on-primary shadow-[0_4px_12px_rgba(109,59,215,0.22)]"
-                        : "text-on-surface-variant hover:bg-primary/5 hover:text-primary"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
+            <div className="flex flex-col items-start gap-3 sm:items-end">
+              {/* Range pills */}
+              <div className="inline-flex items-center rounded-xl border border-outline-variant/60 bg-surface-container/70 p-1 backdrop-blur-xl">
+                {RANGE_OPTIONS.map(({ label }) => {
+                  const active = activeRange === label;
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => setActiveRange(label)}
+                      className={`cursor-pointer rounded-lg px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-widest transition-all ${
+                        active
+                          ? "bg-primary text-on-primary shadow-[0_4px_12px_rgba(109,59,215,0.22)]"
+                          : "text-on-surface-variant hover:bg-primary/5 hover:text-primary"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </section>
 

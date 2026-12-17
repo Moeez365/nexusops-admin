@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import PageHeader from "../components/PageHeader";
+import PageActions from "../components/PageActions";
 import {
   createProduct,
   deleteProduct,
@@ -333,24 +333,26 @@ function Product() {
 
   return (
     <>
-      <PageHeader title="Products" buttonLabel="Add New" />
       <main className="min-h-screen bg-background pb-24 text-on-surface md:pb-6">
         <div className="mx-auto max-width px-4 py-6 md:px-8 md:py-8">
-          <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="mb-8 flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end md:justify-between">
             <div>
               <span className="font-label-mono text-label-mono uppercase tracking-[0.25em] text-primary">
                 Product catalog
               </span>
-              <h2 className="mt-2 font-headline-lg text-headline-lg">
+              <h1 className="mt-2 font-headline-lg text-headline-lg">
                 Products
-              </h2>
+              </h1>
               <p className="mt-1 font-body-base text-body-base text-on-surface-variant">
                 Manage your product catalog, pricing, and inventory.
               </p>
             </div>
-            <div className="flex items-center gap-2 font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              {tabCounts.all} total products
+            <div className="flex flex-col items-start gap-3 md:items-end">
+              <div className="flex items-center gap-2 font-label-mono text-[10px] uppercase tracking-widest text-on-surface-variant">
+                <span className="h-2 w-2 rounded-full bg-primary" />
+                {tabCounts.all} total products
+              </div>
+              <PageActions buttonLabel="Add Product" buttonTo="/admin/products/add-product" />
             </div>
           </div>
 
