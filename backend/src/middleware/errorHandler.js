@@ -19,7 +19,7 @@ export const errorHandler = (err, req, res, next) => {
   }
 
   // Determine appropriate HTTP status code
-  let statusCode = res.statusCode >= 400 ? res.statusCode : 500;
+  let statusCode = err.statusCode || (res.statusCode >= 400 ? res.statusCode : 500);
   let message = err.message || "An unexpected server error occurred";
 
   // Mongoose CastError (e.g. invalid ObjectId format)

@@ -1,5 +1,12 @@
 import User from "../models/userModels.js";
 import config from "../config/env.js";
+import { createHash, timingSafeEqual } from "node:crypto";
+
+export const superAdminIdentity = () => ({
+  _id: "super-admin", name: "Admin", role: "super-admin",
+});
+export const superAdminCredentialHash = () =>
+  createHash("sha256").update(config.SUPER_ADMIN_PASSWORD || "").digest("hex");
 
 /**
  * Create a staff account with a password-free response.
@@ -59,47 +66,35 @@ export const createUser = async (payload = {}) => {
   return newUser.toObject();
 };
 
-const loginUser = async (payload = {}) => {
+export const loginUser = async (payload = {}) => {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     const error = new Error("User details must be an object");
     error.statusCode = 400;
     throw error;
   }
 
-  const {email, password} = payload;
-
-  if(email == "admin" && password === config.SUPER_ADMIN_PASSWORD ){
-    const superAdminPayload = {
-      name: "Admin",
-      email: "hello@example.com",
-      password:config.SUPER_ADMIN_PASSWORD,
-      role:"super-admin"
+  const { email, password, superAdmin = false } = payload;
+  if (typeof email !== "string" || !email.trim() || email.length > 254 ||
+      typeof password !== "string" || !password || Buffer.byteLength(password, "utf8") > 72 ||
+      typeof superAdmin !== "boolean") {
+    throw Object.assign(new Error("Valid credentials are required"), { statusCode: 400 });
+  }
+  const invalidCredentials = () => Object.assign(
+    new Error("Invalid credentials"), { statusCode: 401 },
+  );
+  if (superAdmin) {
+    const candidate = createHash("sha256").update(password).digest();
+    const expected = Buffer.from(superAdminCredentialHash(), "hex");
+    if (!config.SUPER_ADMIN_PASSWORD || email.trim() !== "admin" || !timingSafeEqual(candidate, expected)) {
+      throw invalidCredentials();
     }
-
-    const findSuperAdmin = await User.findOne({email});
-
-    if(!findSuperAdmin){
-      const superAdmin = await User.create(superAdminPayload);
-      return superAdmin._id;
-    }
-    return findSuperAdmin._id;
+    return superAdminIdentity();
   }
-
-  const user = User.findOne({email}).select("+password");;
-  
-  if(!user){
-    const error = new Error("User not found");
-    error.statusCode = 404;
-    throw error;
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+password");
+  if (!user || !user.isActive || !(await user.comparePassword(password))) {
+    throw invalidCredentials();
   }
-
-  const comparePassword = await user.comparePassword(password);
-
-  if(!comparePassword){
-    const error = new Error("In valid password");
-    error.statusCode = 401;
-    throw error;
-  }
-
-  return user._id;
+  user.lastLogin = new Date();
+  await User.updateOne({ _id: user._id }, { $set: { lastLogin: user.lastLogin } });
+  return user.toObject();
 };

@@ -6,6 +6,8 @@ import ordersRouter from "./orders.js";
 import settingsRouter from "./settings.js";
 import customersRouter from "./customers.js";
 import analyticsRouter from "./analytics.js";
+import authRouter from "./user.js";
+import { requireAuth, requireAuthHeader } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -15,6 +17,10 @@ router.get("/", (req, res) => {
   });
 });
 
+router.use("/auth", authRouter);
+router.use(requireAuth);
+router.use((req, res, next) => ["GET", "HEAD", "OPTIONS"].includes(req.method)
+  ? next() : requireAuthHeader(req, res, next));
 router.use("/upload", uploadRouter);
 router.use("/products", productsRouter);
 router.use("/collections", collectionsRouter);
