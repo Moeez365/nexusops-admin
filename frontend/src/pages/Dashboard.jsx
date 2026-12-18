@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
-import { StatusBadge } from "../components/common";
+import RevenueChart from "../components/RevenueChart";
+import CustomerMap from "../components/CustomerMap";
 import { useDashboard } from "../hooks";
 
 // ── Shared card shell ────────────────────────────────────────────────────────
@@ -48,18 +49,6 @@ StatCard.propTypes = {
   icon: PropTypes.string.isRequired,
 };
 
-// ── Skeleton loader row ───────────────────────────────────────────────────────
-function SkeletonRow() {
-  return (
-    <tr className="animate-pulse">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <td key={i} className="px-4 py-4">
-          <div className="h-3 w-3/4 rounded-full bg-surface-container-high" />
-        </td>
-      ))}
-    </tr>
-  );
-}
 
 // ── Main Dashboard Page ───────────────────────────────────────────────────────
 function Dashboard() {
@@ -67,7 +56,7 @@ function Dashboard() {
     activeRange,
     setActiveRange,
     analytics,
-    recentOrders,
+    errorMessage,
     isLoading,
   } = useDashboard("7 days");
 
@@ -163,103 +152,32 @@ function Dashboard() {
               : kpis.map((k) => <StatCard key={k.label} {...k} />)}
           </section>
 
-          {/* ── Recent orders table ── */}
           <section className={card}>
-            <div className="flex items-center justify-between border-b border-outline-variant/40 pb-4">
-              <div>
-                <h2 className="font-title-md text-lg font-semibold text-on-surface">
-                  Recent orders
-                </h2>
-                <p className="mt-0.5 text-xs text-on-surface-variant">
-                  Last 6 transactions
-                </p>
-              </div>
-              <Link
-                to="/admin/orders"
-                className="font-label-mono text-[10px] uppercase tracking-wider text-primary hover:underline"
-              >
-                View all
-              </Link>
+            <h2 className="font-title-md text-xl font-semibold">Revenue</h2>
+            <p className="mt-1 text-body-base text-on-surface-variant">Revenue over the last {activeRange}</p>
+            <div className="mt-6">
+              {isLoading ? (
+                <div role="status" className="flex h-[280px] animate-pulse items-center justify-center rounded-xl bg-surface-container-high">Loading revenue...</div>
+              ) : errorMessage ? (
+                <p role="alert" className="flex h-[280px] items-center justify-center text-error">{errorMessage}</p>
+              ) : (
+                <RevenueChart points={analytics?.revenueTrend ?? []} monthly={activeRange === "12 months"} />
+              )}
             </div>
-
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-left text-sm min-w-[560px]">
-                <thead>
-                  <tr className="font-label-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
-                    <th className="px-4 py-3 bg-surface-container-low rounded-tl-xl">Order</th>
-                    <th className="px-4 py-3 bg-surface-container-low">Customer</th>
-                    <th className="px-4 py-3 bg-surface-container-low">Product</th>
-                    <th className="px-4 py-3 bg-surface-container-low">Date</th>
-                    <th className="px-4 py-3 bg-surface-container-low text-right">Amount</th>
-                    <th className="px-4 py-3 bg-surface-container-low text-right rounded-tr-xl">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant/30">
-                  {isLoading ? (
-                    Array.from({ length: 4 }).map((_, i) => (
-                      <SkeletonRow key={i} />
-                    ))
-                  ) : recentOrders.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="px-4 py-10 text-center"
-                      >
-                        <span className="material-symbols-outlined text-[32px] text-outline">
-                          receipt_long
-                        </span>
-                        <p className="mt-2 text-sm font-medium text-on-surface">
-                          No orders yet
-                        </p>
-                        <p className="mt-1 text-xs text-on-surface-variant font-label-mono">
-                          Orders will appear here once placed.
-                        </p>
-                        <Link
-                          to="/admin/orders/create-order"
-                          className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-label-mono text-xs uppercase font-semibold text-on-primary shadow-sm hover:bg-primary/90"
-                        >
-                          <span className="material-symbols-outlined text-[14px]">
-                            add
-                          </span>
-                          Create order
-                        </Link>
-                      </td>
-                    </tr>
-                  ) : (
-                    recentOrders.map((o) => (
-                      <tr
-                        key={o.id}
-                        className="hover:bg-primary/5 transition-colors"
-                      >
-                        <td className="px-4 py-3.5 font-label-mono text-xs font-semibold text-primary">
-                          <Link to="/admin/orders" className="hover:underline">
-                            {o.id}
-                          </Link>
-                        </td>
-                        <td className="px-4 py-3.5 font-medium text-on-surface">
-                          {o.customer}
-                        </td>
-                        <td className="px-4 py-3.5 text-xs text-on-surface-variant">
-                          {o.product}
-                        </td>
-                        <td className="px-4 py-3.5 font-label-mono text-xs text-on-surface-variant">
-                          {o.date}
-                        </td>
-                        <td className="px-4 py-3.5 text-right font-semibold text-on-surface tabular-nums">
-                          {o.amount}
-                        </td>
-                        <td className="px-4 py-3.5 text-right">
-                          <StatusBadge status={o.status} />
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+            <div className="mt-3 flex items-center justify-between border-t border-outline-variant/30 pt-3">
+              <span className="font-label-mono text-[11px] uppercase tracking-widest text-on-surface-variant">
+                {activeRange === "12 months" ? "Month" : "Date"} (UTC)
+              </span>
+              <span className="flex items-center gap-2 font-label-mono text-xs">
+                <span className="h-2.5 w-2.5 rounded-sm bg-primary" />
+                Revenue ($)
+              </span>
             </div>
           </section>
 
           {/* ── Quick-links row ── */}
+          <CustomerMap range={activeRange} />
+
           <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
               { label: "Products", icon: "inventory_2", to: "/admin/products" },
